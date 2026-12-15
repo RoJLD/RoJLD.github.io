@@ -279,6 +279,10 @@ def select_projects(profile: dict[str, Any], cfg: dict[str, Any] | None = None) 
     d'accueil du site, pas un signal de pertinence CV.
     """
     cfg = cfg or {}
+    ids = cfg.get("projects_ids")   # choix explicite et ORDONNÉ (cv_match) : il prime sur les filtres
+    if isinstance(ids, list):
+        par_id = {p.get("id"): p for p in _as_list(profile.get("projects")) if isinstance(p, dict)}
+        return [par_id[i] for i in ids if i in par_id]
     types = cfg.get("projects_types")
     types = set(types) if isinstance(types, list) and types else set(_PROJECT_TYPES_DEFAULT)
     domains_in = set(cfg.get("projects_domains_in") or [])
@@ -316,6 +320,13 @@ def _project_org(profile: dict[str, Any], context: Any, lang: str) -> str:
     return ""
 
 
+def _date_cv(fiche_cv: dict[str, Any], lang: str) -> str:
+    """« 2026-02 → présent » depuis `project.cv`, au même format que les expériences ; "" sinon."""
+    if not fiche_cv.get("start"):
+        return ""
+    return f"{fiche_cv['start']} → {fiche_cv.get('end') or ('présent' if lang == 'fr' else 'present')}"
+
+
 def project_entries(profile: dict[str, Any], projects: list[dict[str, Any]],
                     lang: str) -> list[dict[str, Any]]:
     """Projette des projets sélectionnés en entrées neutres-langue.
@@ -328,14 +339,17 @@ def project_entries(profile: dict[str, Any], projects: list[dict[str, Any]],
     """
     out: list[dict[str, Any]] = []
     for p in projects:
-        raw = p.get("bullets")
+        # Les puces de CV rédigées par Robin vivent sous `project.cv` (D8/D18) ; `bullets`, l'ancien
+        # emplacement, garde la main s'il existe.
+        fiche_cv = p.get("cv") if isinstance(p.get("cv"), dict) and not p.get("bullets") else {}
+        raw = p.get("bullets") or fiche_cv.get("bullets")
         raw = raw.get(lang) if isinstance(raw, dict) else None
         bullets = [b for b in _as_list(raw) if isinstance(b, str) and b]
         out.append({
             "id": str(p.get("id") or ""),
-            "name": _loc(p.get("name"), lang),
+            "name": _loc((fiche_cv.get("bullets") and fiche_cv.get("title")) or p.get("name"), lang),
             "type": str(p.get("type") or ""),
-            "date": _loc(p.get("date"), lang),
+            "date": _date_cv(fiche_cv, lang) or _loc(p.get("date"), lang),
             "org": _project_org(profile, p.get("context"), lang),
             "summary": _loc(p.get("summary"), lang),
             "impact": _loc(p.get("impact"), lang),
@@ -420,6 +434,6 @@ def build_structured_cv(profile: dict[str, Any], experiences: list[dict[str, Any
         "interests": [_loc(i, lang) for i in _as_list(profile.get("interests"))],
         "footer": {"updated": _loc(profile.get("$updated"), lang)},
     }
-    if ats_extras:
+    if ats_extras or (cfg or {}).get("projects_ids"):
         out["projects"] = project_entries(profile, select_projects(profile, cfg), lang)
     return out

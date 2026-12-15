@@ -1800,7 +1800,8 @@ def test_seules_les_routes_declarees_par_les_pages_repondent_en_POST(
         declarees = _routes_mutantes_declarees(port)
         # Confrontation, pas déclaration : si une route mutante est ajoutée aux
         # pages, ce test doit être revu — c'est précisément ce qu'on veut.
-        assert declarees == {"/generate", "/generate-docx", "/generate-letter",
+        # /analyse-offre (2026-12-15) ne mute rien : elle lit l'offre, sans document ni écriture.
+        assert declarees == {"/analyse-offre", "/generate", "/generate-docx", "/generate-letter",
                              "/save"}, declarees
         for chemin in ("/", "/edit", "/cms", "/save/", "/save2", "/sauver",
                        "/n-importe-quoi", "/generate/x", "/generate-pdf",

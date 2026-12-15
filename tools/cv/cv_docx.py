@@ -347,7 +347,8 @@ def build_docx(structured_cv: dict[str, Any], private: dict[str, Any] | None = N
     # ── Projets (M6) ─────────────────────────────────────────────────────────
     projects = structured_cv.get("projects") or []
     if projects:
-        _section_title(doc, lab["projects"])
+        ecole = all(pr.get("type") in ("academic", "", None) for pr in projects)
+        _section_title(doc, lab["projects"] if ecole else ("Projets" if structured_cv.get("lang", "fr") == "fr" else "Projects"))
         for pr in projects:
             date_txt = str(pr.get("date") or "")
             org_txt = str(pr.get("org") or "")

@@ -226,8 +226,11 @@ def extract_job_context(job_posting: str, profile: dict,
     except (TypeError, ValueError):
         min_rel = _DEFAULT_MIN_REL
 
-    domains_in = [d for d in (parsed.get("domains_in") or []) if d in domains]
-    keywords = [str(k) for k in (parsed.get("keywords") or [])][:_MAX_KEYWORDS]
+    def _liste(v: Any) -> list:   # un modèle peut rendre un nombre là où on attend une liste
+        return v if isinstance(v, list) else []
+
+    domains_in = [d for d in _liste(parsed.get("domains_in")) if d in domains]
+    keywords = [str(k) for k in _liste(parsed.get("keywords"))][:_MAX_KEYWORDS]
 
     # Champs sans référentiel-profil : chacun selon SON référentiel (cf. docstring).
     window = job_posting[:_PROMPT_JOB_CHARS]
@@ -268,8 +271,62 @@ def extract_cfg(job_posting: str, profile: dict,
     return extract_job_context(job_posting, profile, complete_fn=complete_fn)
 
 
+#: Les trois façons de lire une fiche. `dictionnaire` : cv_match, sans IA, immédiat. `mixte` : le
+#: dictionnaire, puis l'IA complète ce qu'il n'a pas trouvé. `ia` : le chemin historique, inchangé.
+MODES = ("dictionnaire", "mixte", "ia")
+
+
+def mode_par_defaut() -> str:
+    """`CV_CIBLAGE` s'il nomme un mode connu, sinon le dictionnaire."""
+    import os
+    m = os.environ.get("CV_CIBLAGE", "").strip().lower()
+    return m if m in MODES else "dictionnaire"
+
+
+def cibler(job_posting: str, profile: dict, mode: Optional[str] = None,
+           complete_fn: Optional[Callable[[str], str]] = None) -> dict[str, Any]:
+    """Le `job_context` d'une fiche, lu selon le mode choisi.
+
+    Un `complete_fn` passé sans mode vaut `ia` : c'est le contrat des appelants existants. En
+    `mixte`, l'IA COMPLÈTE : elle remplit l'entreprise, l'intitulé, les exigences et le marché que
+    le dictionnaire n'a pas lus, ajoute ses domaines et ses mots-clés, et ne retire rien. Si elle
+    ne répond pas, le résultat du dictionnaire est gardé et `match.ia` le dit."""
+    if mode is None:
+        mode = "ia" if complete_fn is not None else mode_par_defaut()
+    if mode not in MODES:
+        raise ValueError(f"mode de ciblage inconnu : {mode!r} (attendu : {', '.join(MODES)})")
+    if mode == "ia":
+        return extract_job_context(job_posting, profile, complete_fn=complete_fn)
+
+    import cv_match  # sibling, import paresseux
+    keys, domains = known_relevance_keys(profile), known_domains(profile)
+    lu = cv_match.lire_offre(job_posting or "", profile, keys, domains)
+    if mode == "dictionnaire":
+        return lu if lu is not None else _default_cfg(keys)
+
+    ia = extract_job_context(job_posting, profile, complete_fn=complete_fn)
+    repondu = bool({"verbatim", "model"} & set(ia["_field_provenance"].values()) or ia["domains_in"] or ia["keywords"])
+    if lu is None:
+        return ia
+    if not repondu:
+        lu["match"]["ia"] = "sans réponse : lu au dictionnaire seul"
+        return lu
+    for champ in ("company", "job_title", "requirements", "market"):
+        if not lu[champ] and ia[champ]:
+            lu[champ] = ia[champ]
+            lu["_field_provenance"][champ] = ia["_field_provenance"][champ]
+    if ia["_field_provenance"]["register"] == "model":
+        lu["register"], lu["_field_provenance"]["register"] = ia["register"], "model"
+    lu["domains_in"] += [d for d in ia["domains_in"] if d not in lu["domains_in"]]
+    lu["keywords"] = (lu["keywords"] + [k for k in ia["keywords"] if k not in lu["keywords"]])[:_MAX_KEYWORDS]
+    lu["match"].update(lu_par="dictionnaire + IA", ia="a complété la lecture")
+    lu["label"] = {"fr": "Ciblé (dictionnaire + IA)", "en": "Targeted (dictionary + AI)"}
+    return lu
+
+
 def targeted_structured_cv(job_posting: str, profile: dict, lang: str = "fr",
-                           complete_fn: Optional[Callable[[str], str]] = None):
+                           complete_fn: Optional[Callable[[str], str]] = None,
+                           mode: Optional[str] = None):
     """Pipeline ciblé complet (pur, hors PDF) : fiche → cfg → select → structured_cv.
 
     Retourne (cfg, structured_cv). Le rendu HTML/PDF réutilise cv_render + Playwright
@@ -277,8 +334,13 @@ def targeted_structured_cv(job_posting: str, profile: dict, lang: str = "fr",
     """
     import cv_select  # sibling, import paresseux
 
-    cfg = extract_cfg(job_posting, profile, complete_fn=complete_fn)
+    cfg = cibler(job_posting, profile, mode, complete_fn)
     exps = cv_select.select_experiences(profile, cfg)
+    if (cfg.get("match") or {}).get("poids"):
+        import cv_match
+        poids = cfg["match"]["poids"]
+        profile, exps = cv_match.mettre_en_avant(profile, exps, poids, cfg["relevance_key"])
+        cfg["skills_categories"] = cv_match.ordre_categories(profile, list(cv_select._DEFAULT_SKILL_CATS), poids)
     scv = cv_select.build_structured_cv(profile, exps, lang, cfg)
     return cfg, scv
 
