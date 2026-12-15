@@ -74,6 +74,26 @@ python tools/cv/atelier.py
 pour l'atelier. Colle une fiche de poste dans la zone de texte, choisis la langue,
 clique **Générer le CV ciblé (PDF)**.
 
+## Lire l'offre : dictionnaire, IA, ou les deux
+
+| Mode (menu « Lecture de l'offre ») | Ce qui lit la fiche | Réseau |
+|---|---|---|
+| `dictionnaire` (défaut) | `cv_match.py` et `cv_lexique.json` : mots, synonymes, règles. Immédiat, toujours le même résultat | aucun |
+| `mixte` | le dictionnaire, puis l'IA complète l'entreprise, l'intitulé, les exigences et le marché qu'il n'a pas lus ; elle ne retire rien, et si elle ne répond pas le dictionnaire suffit | l'IA |
+| `ia` | le chemin historique, inchangé (`extract_job_context`) | l'IA |
+
+`CV_CIBLAGE` change le défaut du poste. La prise IA est la même qu'avant : `complete_fn`, le résolveur d'ELYSIUM, ou
+`CV_LLM_BASE_URL` pour n'importe quel endpoint compatible OpenAI (un modèle local, par exemple). **La lettre a toujours
+besoin d'une IA** pour être rédigée ; avec le dictionnaire, seule la lecture de l'offre s'en passe.
+
+- **Analyser l'offre** (`POST /analyse-offre`, lecture seule) montre ce qui est prouvé par le profil, cité sans preuve,
+  demandé et absent, et les mots que le dictionnaire ne connaît pas.
+- **Le CV ciblé** garde toutes les expériences et n'ajoute aucun mot : il remonte les puces, compétences et catégories
+  que l'offre demande, et met en avant deux projets au plus, parmi ceux qui ont des puces rédigées (`project.cv`).
+- **Enrichir le dictionnaire** : ajouter un synonyme à un terme de `cv_lexique.json` ; il est relu sans redémarrage.
+  `test_cv_match.py` refuse un domaine ou une clé inconnus du profil. Le dépôt est public : aucun nom d'employeur visé.
+- Une fiche de moins de trois termes reconnus est refusée, comme un ciblage raté.
+
 ## Critère de succès (ce qui prouve que le ciblage a réellement eu lieu)
 
 Après génération, la barre de statut affiche `Ciblage: <relevance_key>~<min_relevance>`

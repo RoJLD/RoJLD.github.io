@@ -1496,7 +1496,9 @@ def test_real_profile_renders_a_structurally_ats_document():
     # 10 → 9 le 2026-09-28 : `trading-algo-csharp` retiré (aucun code, aucun
     # protocole ; décision du 2026-09-10). Mesuré, pas déduit.
     assert len(scv["projects"]) == 9
-    assert cv_select.projects_needing_bullets(scv["projects"]) == [p["id"] for p in scv["projects"]]
+    # 2026-12-15 : deux ont leurs puces, lues sous `project.cv` ; les 7 autres restent signalés.
+    assert cv_select.projects_needing_bullets(scv["projects"]) == [
+        p["id"] for p in scv["projects"] if p["id"] not in ("pfe-hedging", "ppe-politique-monetaire")]
     # bande de taille du gabarit mesuré (51-61 paragraphes)
     assert 40 <= len(doc.paragraphs) <= 90, len(doc.paragraphs)
     # …et surtout : le document porte EXACTEMENT ce que la projection lui donne, sur

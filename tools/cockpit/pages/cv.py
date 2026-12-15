@@ -23,27 +23,28 @@ _ERR_CLIENT = "Erreur interne — le détail est dans la console de l'atelier."
 
 def generate_pdf(job_posting: str, profile: dict, lang: str = "fr",
                  complete_fn: Optional[Callable[[str], str]] = None,
-                 template: Optional[str] = None) -> tuple[dict, bytes]:
+                 template: Optional[str] = None, mode: Optional[str] = None) -> tuple[dict, bytes]:
     """Pipeline ciblé complet → (cfg, pdf_bytes). Testable via complete_fn factice.
 
     `template` : identifiant de la banque (`cv/templates/<id>.json`), ou None pour
     le défaut. Il traverse jusqu'à `render_html` — un sélecteur qui n'atteindrait
     pas le rendu serait un menu inerte.
     """
-    cfg, scv = cv_target.targeted_structured_cv(job_posting, profile, lang, complete_fn=complete_fn)
+    cfg, scv = cv_target.targeted_structured_cv(job_posting, profile, lang, complete_fn=complete_fn, mode=mode)
     pdf = cv_pdf.html_to_pdf_bytes(cv_render.render_html(scv, template))
     return cfg, pdf
 
 
 def generate_docx(job_posting: str, profile: dict, lang: str = "fr",
-                  complete_fn: Optional[Callable[[str], str]] = None) -> tuple[dict, bytes]:
+                  complete_fn: Optional[Callable[[str], str]] = None,
+                  mode: Optional[str] = None) -> tuple[dict, bytes]:
     """Même pipeline ciblé, rendu en **.docx ATS** (texte réel, zéro tableau).
 
     L'overlay privé (téléphone, disponibilité) vient de `_overlay_prive()` : absent, le
     document se rend sans — jamais un gabarit à sa place.
     """
     import cv_docx                                    # dépendance python-docx : paresseux
-    cfg, scv = cv_target.targeted_structured_cv(job_posting, profile, lang, complete_fn=complete_fn)
+    cfg, scv = cv_target.targeted_structured_cv(job_posting, profile, lang, complete_fn=complete_fn, mode=mode)
     return cfg, cv_docx.render_docx_bytes(scv, private=_overlay_prive())
 
 
@@ -65,7 +66,8 @@ def generate_letter(job_posting: str, profile: dict, lang: str = "fr",
                     skeleton: str = "standard",
                     complete_fn: Optional[Callable[[str], str]] = None,
                     today: Optional[str] = None,
-                    accepter_generique: bool = False) -> tuple[dict, Optional[dict], Optional[bytes]]:
+                    accepter_generique: bool = False,
+                    mode: Optional[str] = None) -> tuple[dict, Optional[dict], Optional[bytes]]:
     """Lettre de motivation ancrée → `(cfg, verdict, pdf_bytes | None)`.
 
     Chaîne : `extract_cfg` → `select_evidence` → `build_profile_facts` → `draft`
@@ -90,7 +92,7 @@ def generate_letter(job_posting: str, profile: dict, lang: str = "fr",
     import cv_letter
     import cv_letter_render
 
-    cfg = cv_target.extract_cfg(job_posting, profile, complete_fn=complete_fn)
+    cfg = cv_target.cibler(job_posting, profile, mode, complete_fn)
     if ciblage_degrade(cfg) and not accepter_generique:
         return cfg, None, None
     evidence = cv_letter.select_evidence(profile, cfg)
@@ -122,6 +124,33 @@ def _options_templates() -> str:
     return "".join(parts)
 
 
+def _options_modes() -> str:
+    """Les modes de lecture, le défaut présélectionné (`CV_CIBLAGE`, sinon le dictionnaire)."""
+    noms = {"dictionnaire": "Dictionnaire (immédiat, sans IA)", "mixte": "Dictionnaire + IA", "ia": "IA seule"}
+    d = cv_target.mode_par_defaut()
+    return "".join(f'<option value="{m}"{" selected" if m == d else ""}>{noms[m]}</option>' for m in cv_target.MODES)
+
+
+def mode_demande(data: dict) -> Optional[str]:
+    """Le mode envoyé par la page, s'il est connu ; sinon None, donc le défaut du poste."""
+    m = data.get("mode")
+    return m if isinstance(m, str) and m in cv_target.MODES else None
+
+
+def analyser_offre(job_posting: str, profile: dict, lang: str = "fr", mode: Optional[str] = None,
+                   complete_fn: Optional[Callable[[str], str]] = None) -> dict:
+    """Ce que l'atelier ferait de cette offre, sans rien produire : mots, preuves, manques, ordre."""
+    import cv_select
+    cfg = cv_target.cibler(job_posting, profile, mode, complete_fn)
+    if ciblage_degrade(cfg):
+        return {"degrade": True, "message": verdict_ciblage(cfg)["message"]}
+    projets = cv_select.project_entries(profile, cv_select.select_projects(profile, cfg), lang) if cfg.get("projects_ids") else []
+    return {"degrade": False, "company": cfg["company"], "job_title": cfg["job_title"], "market": cfg["market"],
+            "requirements": cfg["requirements"], "match": cfg.get("match"),
+            "experiences": [str(e.get("company") or e.get("id")) for e in cv_select.select_experiences(profile, cfg)],
+            "projets": [p["name"] for p in projets]}
+
+
 def _page(form: Optional[str] = None) -> str:
     """Le formulaire, sélecteur de template injecté (patron de _EDIT / _CMS).
 
@@ -131,7 +160,8 @@ def _page(form: Optional[str] = None) -> str:
     `_FORM` est défini APRÈS cette fonction (un défaut littéral lèverait
     `NameError` à l'import), et un test existant appelle `_page()` sans argument.
     """
-    return (_FORM if form is None else form).replace("__TEMPLATES__", _options_templates())
+    return ((_FORM if form is None else form).replace("__TEMPLATES__", _options_templates())
+            .replace("__MODES__", _options_modes()))
 
 
 def save_profile_edit(raw_json: str, profile_path: pathlib.Path,
@@ -227,7 +257,8 @@ def verdict_ciblage(cfg: dict, accepter_generique: bool = False) -> dict:
         return {"livrer": True, "nom": "cv_GENERIQUE.pdf",
                 "message": "CV GÉNÉRIQUE assumé — non adapté à cette fiche"}
     return {"livrer": False, "nom": "cv_GENERIQUE.pdf",
-            "message": ("Ciblage impossible (aucun champ n'a pu être lu de la fiche) : "
+            "message": ("Ciblage impossible (la fiche n'a pas pu être lue : texte trop court, ou IA "
+                        "injoignable si tu l'as choisie) : "
                         "un CV générique serait produit. Relance, ou demande-le "
                         "explicitement.")}
 
@@ -250,13 +281,16 @@ button:disabled{opacity:.45;cursor:progress}
 table.gd{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
 table.gd th,table.gd td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}
 table.gd th{background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748b}
+table.gd td.ab{color:#c0392b}
 table.gd td.mot{color:#c0392b;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
 </style></head><body>
 __NAV__
 <h1>Atelier CV ciblé</h1>
 <p class="sub">Colle une fiche de poste. Le CV est filtré vers les expériences pertinentes ;
-la lettre est rédigée puis <strong>vérifiée phrase par phrase</strong> contre ton profil —
-une affirmation qui ne trace pas bloque l'export.</p>
+la lettre est rédigée par une IA puis <strong>vérifiée phrase par phrase</strong> contre ton profil —
+une affirmation qui ne trace pas bloque l'export. « Analyser l'offre » montre d'abord ce qu'elle demande
+et ce que ton profil prouve ; un mot absent n'est jamais ajouté au CV. Le pourcentage ne compte que les
+mots : ni l'expérience demandée, ni le diplôme.</p>
 <label class="lb" for="job">Fiche de poste</label>
 <textarea id="job" placeholder="Colle la fiche de poste ici..."></textarea>
 <div class="row">
@@ -264,8 +298,11 @@ une affirmation qui ne trace pas bloque l'export.</p>
   <select id="lang"><option value="fr">Français</option><option value="en">English</option></select>
   <label class="lb" for="template">Gabarit</label>
   <select id="template" title="Gabarit de mise en forme">__TEMPLATES__</select>
+  <label class="lb" for="mode">Lecture de l'offre</label>
+  <select id="mode">__MODES__</select>
 </div>
 <div class="row">
+  <button id="b-an" class="alt" onclick="analyser()">Analyser l'offre</button>
   <button id="b-pdf" data-route="/generate"
           onclick="lancer(this.dataset.route)">CV ciblé (PDF)</button>
   <button id="b-docx" class="alt" data-route="/generate-docx"
@@ -277,7 +314,7 @@ une affirmation qui ne trace pas bloque l'export.</p>
 <div id="panneau"></div>
 <script>
 const TOKEN=__TOKEN__;   // jeton anti-CSRF : injecté par le serveur qui sert cette page
-const BTNS=['b-pdf','b-docx','b-lt'];
+const BTNS=['b-an','b-pdf','b-docx','b-lt'];
 function val(id){return document.getElementById(id).value}
 function occupe(v){BTNS.forEach(function(i){document.getElementById(i).disabled=v})}
 function dire(t,ko){var s=document.getElementById('status');s.textContent=t;s.className=ko?'ko':''}
@@ -289,17 +326,57 @@ async function lancer(route,generique){
   if(!job){dire('Fiche vide.',true);return}
   occupe(true);
   dire(generique?'Génération (générique assumé)...'
-                :'Génération... plusieurs minutes possibles (LLM local).');
+                :(val('mode')==='dictionnaire'&&route!=='/generate-letter'
+                  ?'Génération...':'Génération... plusieurs minutes possibles (IA).'));
   try{
     const r=await fetch(route,{method:'POST',
       headers:{'Content-Type':'application/json','X-Atelier-Token':TOKEN},
-      body:JSON.stringify({job:job,lang:val('lang'),template:val('template'),
+      body:JSON.stringify({job:job,lang:val('lang'),template:val('template'),mode:val('mode'),
                            generique:!!generique})});
     if(r.status===409){await refus(r,route);return}
     if(!r.ok)throw new Error('HTTP '+r.status);
     await telecharger(r);
   }catch(e){dire('Erreur: '+e.message,true)}
   finally{occupe(false)}
+}
+
+// Ce que l'offre demande, ce que le profil prouve, ce qui manque. Rien n'est écrit, rien n'est ajouté au CV.
+async function analyser(){
+  const job=val('job').trim();
+  vider();
+  if(!job){dire('Fiche vide.',true);return}
+  occupe(true);dire(val('mode')==='dictionnaire'?'Lecture...':'Lecture... plusieurs minutes possibles (IA).');
+  try{
+    const r=await fetch('/analyse-offre',{method:'POST',
+      headers:{'Content-Type':'application/json','X-Atelier-Token':TOKEN},
+      body:JSON.stringify({job:job,lang:val('lang'),mode:val('mode')})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    tableau(await r.json());
+  }catch(e){dire('Erreur: '+e.message,true)}
+  finally{occupe(false)}
+}
+
+// textContent partout : ces mots viennent d'une fiche collée, donc d'un inconnu.
+function tableau(a){
+  if(a.degrade){dire(a.message,true);return}
+  const m=a.match,L=val('lang');
+  dire((m?m.couverture+' % des mots reconnus sont dans ton profil':"Offre lue par l'IA")+' · '+(a.job_title||'intitulé non lu')
+       +(a.company?' · '+a.company:'')+' · lu par : '+(m?m.lu_par:'IA')+(m&&m.ia?' ('+m.ia+')':''));
+  const p=document.getElementById('panneau'),t=document.createElement('table');t.className='gd';
+  function ligne(nom,txt,cls){const tr=document.createElement('tr'),h=document.createElement('th'),d=document.createElement('td');
+    h.textContent=nom;h.scope='row';d.textContent=txt||'—';if(cls)d.className=cls;tr.appendChild(h);tr.appendChild(d);t.appendChild(tr)}
+  if(m){
+    const n=function(x){return x[L]+(x.souhaite?(L==='en'?' (nice to have)':' (souhaité)'):'')};
+    ligne('Prouvé par ton profil',m.couverts.filter(function(x){return !x.faible}).map(function(x){
+      return n(x)+' : '+x.preuves.filter(function(q){return q!=='compétence'}).join(', ')}).join(' · '));
+    ligne('Cité sans preuve',m.couverts.filter(function(x){return x.faible}).map(n).join(' · '));
+    ligne('Demandé, absent du profil',m.manquants.map(function(x){return n(x)+(x.outils?' ('+x.outils.join(', ')+')':'')}).join(' · '),m.manquants.length?'ab':'');
+    ligne('Savoir-être à raconter',m.souples.map(n).join(' · '));
+    ligne('Inconnu du dictionnaire',m.inconnus.join(' · '));
+  }
+  ligne('Expériences, dans cet ordre',a.experiences.join(' · '));
+  ligne('Projets mis en avant',a.projets.join(' · '));
+  p.appendChild(t);
 }
 
 // Deux refus DISTINCTS : le ciblage (rien n'a été rédigé, réarmable) et l'ancrage
@@ -676,7 +753,7 @@ def handle_generate(h, data):          # ex Handler._handle_generate (1028-1046)
         # atterrissaient dans le <style> rendu par Chromium.
         demande = data.get("template")
         cfg, pdf = generate_pdf(job, profile, lang,
-                                template=str(demande) if demande else None)
+                                template=str(demande) if demande else None, mode=mode_demande(data))
         livrer(h, cfg, pdf, ".pdf", accepte)
     except Exception:
         # Le détail (chemins, clés, trace) reste côté serveur. Zero Masking :
@@ -686,11 +763,23 @@ def handle_generate(h, data):          # ex Handler._handle_generate (1028-1046)
         h._send(500, "text/plain; charset=utf-8", _ERR_CLIENT.encode("utf-8"))
 
 
+def handle_analyse(h, data):
+    """Lecture seule : aucune écriture, aucun document."""
+    try:
+        job, lang, _ = entree(data)
+        profile = json.loads(_PROFILE.read_text(encoding="utf-8"))
+        corps = json.dumps(analyser_offre(job, profile, lang, mode_demande(data)))   # échappé : rien d'illisible ne sort
+        h._send(200, "application/json; charset=utf-8", corps.encode("utf-8"))
+    except Exception:
+        traceback.print_exc()
+        h._send(500, "text/plain; charset=utf-8", _ERR_CLIENT.encode("utf-8"))
+
+
 def handle_generate_docx(h, data):     # ex 1048-1056
     try:
         job, lang, accepte = entree(data)
         profile = json.loads(_PROFILE.read_text(encoding="utf-8"))
-        cfg, docx = generate_docx(job, profile, lang)
+        cfg, docx = generate_docx(job, profile, lang, mode=mode_demande(data))
         livrer(h, cfg, docx, ".docx", accepte)
     except Exception:
         traceback.print_exc()
@@ -710,7 +799,7 @@ def handle_generate_letter(h, data):   # ex 1058-1093
         profile = json.loads(_PROFILE.read_text(encoding="utf-8"))
         cfg, verdict, pdf = generate_letter(
             job, profile, lang, skeleton=str(data.get("skeleton") or "standard"),
-            today=date.today().strftime("%d/%m/%Y"), accepter_generique=accepte)
+            today=date.today().strftime("%d/%m/%Y"), accepter_generique=accepte, mode=mode_demande(data))
         tag = f"{cfg.get('relevance_key')}~{cfg.get('min_relevance')}"
         if verdict is None:                       # porte 1 : ciblage
             msg = verdict_ciblage(cfg)["message"]

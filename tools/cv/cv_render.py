@@ -43,10 +43,10 @@ ul.cv-bullets li { margin-bottom: 1px; }
 _LABELS = {
     "fr": {"skills": "Compétences", "updated": "Mis à jour", "education": "Formation",
            "languages": "Langues", "certifications": "Certifications",
-           "interests": "Centres d'intérêt"},
+           "interests": "Centres d'intérêt", "projects": "Projets"},
     "en": {"skills": "Skills", "updated": "Updated", "education": "Education",
            "languages": "Languages", "certifications": "Certifications",
-           "interests": "Interests"},
+           "interests": "Interests", "projects": "Projects"},
 }
 
 
@@ -160,6 +160,25 @@ def render_html(structured_cv: dict[str, Any],
             parts.append('<ul class="cv-bullets">')
             parts.extend(f"<li>{_esc(b)}</li>" for b in bullets)
             parts.append("</ul>")
+        parts.append("</section>")
+
+    # Projets : seulement quand le ciblage en a choisi (cv_match). Le CV public et son miroir
+    # JavaScript n'en reçoivent jamais, leur rendu est inchangé.
+    projects = structured_cv.get("projects") or []
+    if projects:
+        parts.append('<section class="cv-section">')
+        parts.append(f'<h2 class="cv-h2">{_esc(lab["projects"])}</h2>')
+        for pr in projects:
+            parts.append('<div class="cv-exp-head">')
+            parts.append(f'<span class="cv-exp-company">{_esc(pr.get("name", ""))}</span>')
+            parts.append(f'<span class="cv-exp-dates">{_esc(pr.get("date", ""))}</span>')
+            parts.append("</div>")
+            if pr.get("bullets"):
+                parts.append('<ul class="cv-bullets">')
+                parts.extend(f"<li>{_esc(b)}</li>" for b in pr["bullets"])
+                parts.append("</ul>")
+            elif pr.get("summary"):
+                parts.append(f'<div class="cv-edu-meta">{_esc(pr["summary"])}</div>')
         parts.append("</section>")
 
     # Formation (education) — après les expériences, comme le CV ATS de référence

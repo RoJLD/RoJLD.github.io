@@ -154,6 +154,7 @@ ROUTES_GET = {
     "/cms": pages_cv.page_cms,
 }
 ROUTES_POST = {
+    "/analyse-offre": pages_cv.handle_analyse,
     "/generate": pages_cv.handle_generate,
     "/generate-docx": pages_cv.handle_generate_docx,
     "/generate-letter": pages_cv.handle_generate_letter,
