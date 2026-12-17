@@ -126,7 +126,8 @@ header.hd p{color:var(--tx-2);font-size:16px;font-weight:300;max-width:560px;mar
 .snip summary::-webkit-details-marker{display:none}
 .snip summary:hover{color:var(--accent)}.snip-ic{color:var(--accent);font-weight:700;margin-right:4px}
 .snip-pre{margin:0;overflow-x:auto}.snip-pre code.hljs{font-family:var(--mono);font-size:12.5px;line-height:1.6;padding:16px 18px;background:#0b1120}
-.bs-mini{width:100%;max-width:340px}.bs-mini label{display:flex;justify-content:space-between;font-size:11px;color:var(--tx-3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.bs-mini{width:100%;max-width:340px}.bs-mini label{display:flex;justify-content:space-between;font-size:12px;color:var(--tx-3);margin-bottom:4px;font-weight:500;letter-spacing:.02em}
+.bs-note{font-size:11.5px;color:var(--tx-3);margin-top:10px;text-align:center}
 .bs-mini input[type=range]{width:100%;margin-bottom:12px;accent-color:var(--accent);height:4px}
 .bs-result{display:flex;gap:16px;margin-top:8px}.bs-val{text-align:center;flex:1;padding:10px;background:var(--bg-0);border-radius:var(--radius-sm);border:1px solid var(--border)}
 .bs-val .num{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--accent)}.bs-val .lbl{font-size:10px;color:var(--tx-3);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
@@ -186,7 +187,13 @@ footer{text-align:center;padding:40px 0;color:var(--tx-3);font-size:12px;border-
     document.getElementById('themeBtn').textContent = next === 'light' ? '☀️' : '🌙';
     if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC);
   }
-  window.addEventListener('resize', () => { if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC); });
+  // Largeur seule : sur mobile, la barre d'adresse qui se replie au défilement émet aussi « resize ».
+  let mcWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === mcWidth) return;
+    mcWidth = window.innerWidth;
+    if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC);
+  });
   // AUCUNE bascule de langue sur cette page, et c'est un RETRAIT assume, pas un
   // oubli : cf. `tools/nav.py` (_PAGES["demos"]["bouton_langue"] = False) et la
   // garde `test_la_langue_annoncee_est_celle_du_contenu`. Mesure du 2026-10-19,

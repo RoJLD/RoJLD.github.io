@@ -53,7 +53,8 @@ header.hd p{color:var(--tx-2);font-size:16px;font-weight:300;max-width:560px;mar
 .snip summary::-webkit-details-marker{display:none}
 .snip summary:hover{color:var(--accent)}.snip-ic{color:var(--accent);font-weight:700;margin-right:4px}
 .snip-pre{margin:0;overflow-x:auto}.snip-pre code.hljs{font-family:var(--mono);font-size:12.5px;line-height:1.6;padding:16px 18px;background:#0b1120}
-.bs-mini{width:100%;max-width:340px}.bs-mini label{display:flex;justify-content:space-between;font-size:11px;color:var(--tx-3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.bs-mini{width:100%;max-width:340px}.bs-mini label{display:flex;justify-content:space-between;font-size:12px;color:var(--tx-3);margin-bottom:4px;font-weight:500;letter-spacing:.02em}
+.bs-note{font-size:11.5px;color:var(--tx-3);margin-top:10px;text-align:center}
 .bs-mini input[type=range]{width:100%;margin-bottom:12px;accent-color:var(--accent);height:4px}
 .bs-result{display:flex;gap:16px;margin-top:8px}.bs-val{text-align:center;flex:1;padding:10px;background:var(--bg-0);border-radius:var(--radius-sm);border:1px solid var(--border)}
 .bs-val .num{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--accent)}.bs-val .lbl{font-size:10px;color:var(--tx-3);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
@@ -103,9 +104,10 @@ footer{text-align:center;padding:40px 0;color:var(--tx-3);font-size:12px;border-
   <div class="d-live"><div class="bs-mini">
         <label>Spot (S) <span id="bsS">100</span></label><input type="range" min="50" max="200" value="100" id="slS" oninput="bsCalc()">
         <label>Strike (K) <span id="bsK">100</span></label><input type="range" min="50" max="200" value="100" id="slK" oninput="bsCalc()">
-        <label data-i18n="bs_vol">Volatilité (σ)</label> <span id="bsV">20%</span><input type="range" min="5" max="80" value="20" id="slV" oninput="bsCalc()">
-        <label data-i18n="bs_mat">Maturité (T)</label> <span id="bsT">1.0</span><input type="range" min="1" max="36" value="12" id="slT" oninput="bsCalc()">
+        <label><span data-i18n="bs_vol">Volatilité (σ)</span> <span id="bsV">20%</span></label><input type="range" min="5" max="80" value="20" id="slV" oninput="bsCalc()">
+        <label><span data-i18n="bs_mat">Maturité (T)</span> <span id="bsT">12 mois</span></label><input type="range" min="1" max="36" value="12" id="slT" oninput="bsCalc()">
         <div class="bs-result"><div class="bs-val"><div class="num" id="callP">–</div><div class="lbl">Call</div></div><div class="bs-val"><div class="num" id="putP">–</div><div class="lbl">Put</div></div><div class="bs-val"><div class="num" id="deltaV">–</div><div class="lbl">Δ Call</div></div></div>
+        <p class="bs-note">Taux sans risque r = 5 %, sans dividende</p>
     </div></div>
   <details class="snip"><summary><span class="snip-ic">&lt;/&gt;</span> Code source</summary>
   <pre class="snip-pre"><code class="language-python">from math import log, sqrt, exp, erf
@@ -157,10 +159,10 @@ def gbm_paths(S0, mu, sigma, T, steps, n):
   });
   // Widgets (extraits — source unique demos/widgets/*.js)
 function normCdf(x){const a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911;const sign=x<0?-1:1;x=Math.abs(x)/Math.sqrt(2);const t=1/(1+p*x);const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);return .5*(1+sign*y)}
-function bsCalc(){const S=+document.getElementById('slS').value,K=+document.getElementById('slK').value,v=+document.getElementById('slV').value/100,T=+document.getElementById('slT').value/12,r=.05;document.getElementById('bsS').textContent=S;document.getElementById('bsK').textContent=K;document.getElementById('bsV').textContent=(v*100).toFixed(0)+'%';document.getElementById('bsT').textContent=T.toFixed(1);if(T<=0||v<=0)return;const d1=(Math.log(S/K)+(r+v*v/2)*T)/(v*Math.sqrt(T)),d2=d1-v*Math.sqrt(T);const call=S*normCdf(d1)-K*Math.exp(-r*T)*normCdf(d2),put=K*Math.exp(-r*T)*normCdf(-d2)-S*normCdf(-d1),delta=normCdf(d1);document.getElementById('callP').textContent=call.toFixed(2);document.getElementById('putP').textContent=put.toFixed(2);document.getElementById('deltaV').textContent=delta.toFixed(2)}
+function bsCalc(){const S=+document.getElementById('slS').value,K=+document.getElementById('slK').value,v=+document.getElementById('slV').value/100,T=+document.getElementById('slT').value/12,r=.05;document.getElementById('bsS').textContent=S;document.getElementById('bsK').textContent=K;document.getElementById('bsV').textContent=(v*100).toFixed(0)+'%';document.getElementById('bsT').textContent=Math.round(T*12)+' mois';if(T<=0||v<=0)return;const d1=(Math.log(S/K)+(r+v*v/2)*T)/(v*Math.sqrt(T)),d2=d1-v*Math.sqrt(T);const call=S*normCdf(d1)-K*Math.exp(-r*T)*normCdf(d2),put=K*Math.exp(-r*T)*normCdf(-d2)-S*normCdf(-d1),delta=normCdf(d1);document.getElementById('callP').textContent=Math.max(0,call).toFixed(2);document.getElementById('putP').textContent=Math.max(0,put).toFixed(2);document.getElementById('deltaV').textContent=delta.toFixed(2)}
 
 let currentMC=50;
-function mcRun(n){currentMC=n;document.querySelectorAll('.mc-btn').forEach(b=>b.classList.remove('active'));const btn=document.getElementById('mc'+n);if(btn)btn.classList.add('active');const canvas=document.getElementById('mcCanvas'),ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);const W=rect.width,H=rect.height;const S0=100,mu=.08,sigma=.25,T=1,steps=252,dt=T/steps;const isDark=document.documentElement.getAttribute('data-theme')==='dark';ctx.clearRect(0,0,W,H);ctx.strokeStyle=isDark?'rgba(59,130,246,.06)':'rgba(37,99,235,.06)';ctx.lineWidth=.5;for(let i=0;i<=4;i++){const y=i*H/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}let allPaths=[];for(let p=0;p<n;p++){let path=[S0],s=S0;for(let i=0;i<steps;i++){const z=Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());s*=Math.exp((mu-.5*sigma*sigma)*dt+sigma*Math.sqrt(dt)*z);path.push(s)}allPaths.push(path)}const allVals=allPaths.flat(),mn=Math.min(...allVals)*.95,mx=Math.max(...allVals)*1.05;const colors=['rgba(59,130,246,','rgba(167,139,250,','rgba(232,121,168,','rgba(245,158,66,','rgba(34,197,94,'];allPaths.forEach((path,pi)=>{const c=colors[pi%colors.length];ctx.beginPath();ctx.strokeStyle=c+(n>100?'0.08)':'0.25)');ctx.lineWidth=n>100?.5:1;path.forEach((v,i)=>{const x=(i/steps)*W,y=H-((v-mn)/(mx-mn))*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.stroke()});ctx.beginPath();ctx.strokeStyle=isDark?'#3b82f6':'#2563eb';ctx.lineWidth=2;for(let i=0;i<=steps;i++){const avg=allPaths.reduce((s,p)=>s+p[i],0)/n;const x=(i/steps)*W,y=H-((avg-mn)/(mx-mn))*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+function mcRun(n){currentMC=n;document.querySelectorAll('.mc-btn').forEach(b=>b.classList.remove('active'));const btn=document.getElementById('mc'+n);if(btn)btn.classList.add('active');const canvas=document.getElementById('mcCanvas'),ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);const W=rect.width,H=rect.height;const S0=100,mu=.08,sigma=.25,T=1,steps=252,dt=T/steps;const isDark=document.documentElement.getAttribute('data-theme')==='dark';ctx.clearRect(0,0,W,H);ctx.strokeStyle=isDark?'rgba(59,130,246,.06)':'rgba(37,99,235,.06)';ctx.lineWidth=.5;for(let i=0;i<=4;i++){const y=i*H/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}let allPaths=[];for(let p=0;p<n;p++){let path=[S0],s=S0;for(let i=0;i<steps;i++){const z=Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());s*=Math.exp((mu-.5*sigma*sigma)*dt+sigma*Math.sqrt(dt)*z);path.push(s)}allPaths.push(path)}let mn=Infinity,mx=-Infinity;for(const path of allPaths)for(const v of path){if(v<mn)mn=v;if(v>mx)mx=v}mn*=.95;mx*=1.05;const colors=['rgba(59,130,246,','rgba(167,139,250,','rgba(232,121,168,','rgba(245,158,66,','rgba(34,197,94,'];allPaths.forEach((path,pi)=>{const c=colors[pi%colors.length];ctx.beginPath();ctx.strokeStyle=c+(n>100?'0.08)':'0.25)');ctx.lineWidth=n>100?.5:1;path.forEach((v,i)=>{const x=(i/steps)*W,y=H-((v-mn)/(mx-mn))*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.stroke()});ctx.beginPath();ctx.strokeStyle=isDark?'#3b82f6':'#2563eb';ctx.lineWidth=2;for(let i=0;i<=steps;i++){const avg=allPaths.reduce((s,p)=>s+p[i],0)/n;const x=(i/steps)*W,y=H-((avg-mn)/(mx-mn))*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
 
   // Init widgets
   if (typeof bsCalc === 'function') bsCalc();
@@ -177,7 +179,13 @@ function mcRun(n){currentMC=n;document.querySelectorAll('.mc-btn').forEach(b=>b.
     document.getElementById('themeBtn').textContent = next === 'light' ? '☀️' : '🌙';
     if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC);
   }
-  window.addEventListener('resize', () => { if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC); });
+  // Largeur seule : sur mobile, la barre d'adresse qui se replie au défilement émet aussi « resize ».
+  let mcWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === mcWidth) return;
+    mcWidth = window.innerWidth;
+    if (typeof mcRun === 'function' && typeof currentMC !== 'undefined') mcRun(currentMC);
+  });
   // AUCUNE bascule de langue sur cette page, et c'est un RETRAIT assume, pas un
   // oubli : cf. `tools/nav.py` (_PAGES["demos"]["bouton_langue"] = False) et la
   // garde `test_la_langue_annoncee_est_celle_du_contenu`. Mesure du 2026-10-19,
