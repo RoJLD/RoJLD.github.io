@@ -1,5 +1,6 @@
 """Les .ps1 livrés : ASCII pur (PowerShell 5.1 lit un fichier sans BOM en ANSI), sans
 chemin du poste, sans Test-NetConnection (28 s sur port fermé, mesuré), loopback seul."""
+import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2]
@@ -25,7 +26,15 @@ def test_le_lanceur_ne_promet_pas_un_port_que_le_serveur_ignore():
     """atelier.py écoute toujours sur 8010 (main() sans argument) : un paramètre -Port
     attendrait un port que personne n'ouvre, puis échouerait au bout de 15 s."""
     t = PS1[0].read_text(encoding="ascii")
-    assert "param(" not in t.lower() and "$Port = 8010" in t
+    assert re.findall(r"param\(([^)]*)\)", t) == ["[switch]$SansNavigateur"] and "$Port = 8010" in t
+
+
+def test_sans_navigateur_le_serveur_demarre_sans_ouvrir_la_page():
+    """Le hub d'apps garde le cockpit allumé : à l'ouverture de session, aucun onglet ne doit s'ouvrir.
+    Sans l'option, rien ne change : la page s'ouvre."""
+    t = PS1[0].read_text(encoding="ascii")
+    assert "if (-not $SansNavigateur) { Start-Process $Url }" in t
+    assert t.count("Start-Process $Url") == 1
 
 
 def test_gitattributes_fige_crlf_pour_les_ps1():

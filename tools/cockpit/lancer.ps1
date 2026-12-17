@@ -1,4 +1,6 @@
 # Cockpit Anthropos - lanceur poste. ASCII pur : PowerShell 5.1 lit un .ps1 sans BOM en ANSI.
+# -SansNavigateur : demarre le serveur sans ouvrir la page (le hub d'apps le garde allume).
+param([switch]$SansNavigateur)
 # Port fixe : tools/cv/atelier.py appelle server.main() sans argument, donc toujours 8010.
 $Port = 8010
 $ErrorActionPreference = "Stop"
@@ -25,4 +27,4 @@ if (-not (Test-PortOuvert $Port)) {
     while (-not (Test-PortOuvert $Port) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 250 }
     if (-not (Test-PortOuvert $Port)) { throw "Le cockpit ne repond pas sur $Port apres 15 s - voir $LogDir\cockpit.err.log" }
 }
-Start-Process $Url
+if (-not $SansNavigateur) { Start-Process $Url }
