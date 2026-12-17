@@ -68,22 +68,27 @@
     {
       "id": "experience:alten_2026",
       "type": "experience",
-      "label": "Quantitative Researcher DeFi"
+      "label": "Chercheur quantitatif DeFi"
     },
     {
       "id": "experience:bouygues_2025",
       "type": "experience",
-      "label": "Trésorier & Développeur Full Stack"
+      "label": "Trésorier & Développeur Full-Stack"
     },
     {
       "id": "experience:manco_2024",
       "type": "experience",
-      "label": "Risk Manager"
+      "label": "Risk Manager Junior"
     },
     {
       "id": "education:ece",
       "type": "education",
       "label": "ECE Paris, Cycle Ingénieur"
+    },
+    {
+      "id": "education:erasmus-ruse",
+      "type": "education",
+      "label": "Université Angel Kanchev"
     },
     {
       "id": "education:prepa",
@@ -109,6 +114,11 @@
       "id": "project:hmm-studio",
       "type": "project",
       "label": "hmm-studio — Modèles de Markov cachés contraints"
+    },
+    {
+      "id": "project:agagi",
+      "type": "project",
+      "label": "AGAGI — Framework génétique multi-agents & AGI distribué"
     },
     {
       "id": "project:derivatives-pricer",
@@ -489,6 +499,16 @@
     },
     {
       "source": "project:hmm-studio",
+      "target": "domain:research",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:agagi",
+      "target": "domain:ai",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:agagi",
       "target": "domain:research",
       "rel": "has_domain"
     },
@@ -1059,14 +1079,14 @@
     }
   ],
   "summary": {
-    "nodes": 72,
-    "edges": 139,
+    "nodes": 74,
+    "edges": 141,
     "by_type": {
       "identity": 1,
       "domain": 12,
       "experience": 3,
-      "education": 2,
-      "project": 16,
+      "education": 3,
+      "project": 17,
       "article": 2,
       "demo": 2,
       "journey": 8,

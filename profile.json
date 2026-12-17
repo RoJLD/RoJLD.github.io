@@ -1180,11 +1180,11 @@
         },
         "bullets": {
           "fr": [
-            "Encadrement de 5 ingénieurs quant concevant des stratégies de couverture par collar dynamique (modèles stochastiques : Hull-White, Heston, SABR, Monte Carlo).",
+            "Encadrement de 4 ingénieurs quant concevant des stratégies de couverture par collar dynamique (modèles stochastiques : Hull-White, Heston, SABR, Monte Carlo).",
             "Livraison d'un outil quantitatif d'aide à la décision en Rust/Python validé par EY FSO."
           ],
           "en": [
-            "Led 5 quant engineers designing dynamic collar hedging strategies (stochastic models: Hull-White, Heston, SABR, Monte Carlo).",
+            "Led 4 quant engineers designing dynamic collar hedging strategies (stochastic models: Hull-White, Heston, SABR, Monte Carlo).",
             "Delivered a quantitative decision-support tool in Rust/Python validated by EY FSO."
           ]
         }
