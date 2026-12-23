@@ -19,6 +19,21 @@ souverain d'ELYSIUM (`career/core/llm_client.py`, SIGIL-1714).
 Pages : `/` accueil (coquille du cockpit) · `/cv/` atelier (fiche → CV/.docx/lettre)
 · `/cms` édition structurée du profil · `/edit` JSON brut.
 
+### Copie en retard sur GitHub
+
+Le cockpit tourne sur plusieurs postes, chacun avec sa copie du site. L'accueil, `/cms`, `/edit` et `/site`
+comparent la leur à GitHub à l'ouverture (`GET /copie`, qui lit `publication.etat`) :
+
+| Bandeau | Que faire |
+|---|---|
+| aucun | la copie est à jour |
+| en retard | lancer la commande affichée (`git pull --ff-only`), puis recharger la page |
+| divergence | des commits de chaque côté : à réconcilier à la main, aucune commande n'est proposée |
+| non comparée (gris) | GitHub n'a pas répondu, la cause est affichée |
+
+L'aperçu (port 8011) ne sert jamais `/sw.js` : le service worker du site public garderait sur disque des pages
+qui portent le jeton d'écriture (`tools/build_pwa.py`).
+
 ### Les deux refus, à ne pas confondre
 
 - **`409` texte brut — le CIBLAGE a échoué.** Aucun champ n'a pu être lu de la fiche

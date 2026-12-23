@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 from tools.cockpit import config, journal
@@ -22,6 +23,9 @@ PERIMETRE = ("profile.json", "site_texts.json", "index.html", "articles/", "proj
 SOURCES = ("profile.json", "site_texts.json")
 DEPOT_PAGES = "RoJLD/RoJLD.github.io"
 URL_SITE = "https://robin-denis.com/"
+# Le bandeau et le panneau « Publier » peuvent lire l'état au même moment (page Site) : deux
+# `git fetch` simultanés se disputent le verrou de origin/main, et le perdant échouerait.
+_FETCH = threading.Lock()
 MARQUES_CALQUE = ('data-src="profile:', 'data-src="textes:', "/__cockpit/")
 
 
@@ -60,7 +64,8 @@ def _porcelaine(sortie: str) -> list:
 
 def etat(racine, *, run=subprocess.run) -> dict:
     branche = _git(racine, "branch", "--show-current", run=run).stdout.strip()
-    fetch = _git(racine, "fetch", "-q", "origin", run=run, timeout=120)
+    with _FETCH:
+        fetch = _git(racine, "fetch", "-q", "origin", run=run, timeout=120)
     fetch_ok = fetch.returncode == 0
     compte = _git(racine, "rev-list", "--left-right", "--count", "HEAD...origin/main", run=run).stdout.split()
     avance, retard = (int(compte[0]), int(compte[1])) if len(compte) == 2 else (None, None)
@@ -83,6 +88,38 @@ def etat(racine, *, run=subprocess.run) -> dict:
             "hors_perimetre": hors,
             # Spec § 5.4 : le cockpit tient le journal de ses écritures ; le périmètre reste une garde de plus.
             "hors_journal": journal.etrangers(racine, [f["chemin"] for f in fichiers])}
+
+
+def copie(racine, *, run=subprocess.run) -> dict:
+    """Ce checkout face à GitHub, pour le bandeau du cockpit : {niveau, message, commande}.
+
+    `niveau` : a_jour (rien à dire), retard, divergence, ou inconnu (pas pu comparer, et la
+    cause). `commande` est LA commande à lancer ; None quand aucune ne convient sans arbitrage."""
+    e = etat(racine, run=run)
+    retard, avance, branche = e["en_retard"], e["en_avance"], e["branche"]
+    if not retard:
+        if e["fetch_ok"] and retard is not None:
+            return {"niveau": "a_jour", "message": "", "commande": None}
+        return {"niveau": "inconnu", "commande": None,
+                "message": f"Copie du site non comparée à GitHub : {e['fetch_erreur'] or 'cause inconnue'}"}
+    commits = f"{retard} commit{'s' if retard > 1 else ''}"
+    releve = "" if e["fetch_ok"] else " (dernier relevé connu, GitHub est injoignable)"
+    git = f'git -C "{Path(racine)}"'
+    if branche != "main":
+        return {"niveau": "retard", "commande": f"{git} switch main",
+                "message": f"Cette copie du site est sur {'la branche ' + branche if branche else 'aucune branche'}, "
+                           f"en retard de {commits} sur GitHub{releve}. Revenir d'abord sur main, "
+                           "puis recharger cette page :"}
+    if avance:
+        return {"niveau": "divergence", "commande": None,
+                "message": f"Cette copie du site et GitHub ont divergé{releve} : {avance} commit(s) ici seulement, "
+                           f"{retard} sur GitHub seulement. À réconcilier à la main avant d'éditer le profil."}
+    message = (f"Cette copie du site est en retard de {commits} sur GitHub{releve}. "
+               "La mettre à jour avant d'éditer, sinon le profil diverge entre deux postes")
+    if e["fichiers"]:
+        message += (f" ({len(e['fichiers'])} fichier(s) modifié(s) ici : s'ils ont aussi changé sur GitHub, "
+                    "git refuse la mise à jour sans rien perdre)")
+    return {"niveau": "retard", "message": message + " :", "commande": f"{git} pull --ff-only origin main"}
 
 
 def refus(e: dict) -> list:

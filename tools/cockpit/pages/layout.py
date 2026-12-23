@@ -38,6 +38,33 @@ font-size:12px;border:0}
 <span class="sp"></span><span class="env">reseau prive</span>
 </nav>"""
 
+# Copie en retard sur GitHub (pages/copie.py) : dit à l'ouverture, là où l'on écrit le profil,
+# et plus seulement au moment de publier. `textContent` partout : le message porte un nom de
+# branche et une erreur de git. Muet quand la copie est à jour.
+BANDEAU = """<style>
+#copie{border:1px solid #f0ad4e;background:#fff8ec;color:#1a1a2e;border-radius:8px;
+padding:10px 14px;margin:0 0 18px;font-size:13px;line-height:1.5}
+#copie.inconnu{border-color:#e2e8f0;background:none;color:#666;font-size:12px}
+#copie code{display:block;margin-top:6px;font-family:ui-monospace,Consolas,monospace;
+user-select:all;overflow-wrap:anywhere}
+</style>
+<div id="copie" role="status" hidden></div>
+<script>
+(function(){
+  function dire(c){
+    if(c.niveau==='a_jour')return;
+    var d=document.getElementById('copie');
+    d.className=c.niveau;d.textContent=c.message;
+    if(c.commande){var k=document.createElement('code');k.textContent=c.commande;d.appendChild(k)}
+    d.hidden=false;
+  }
+  fetch('/copie').then(function(r){return r.json()}).then(dire).catch(function(e){
+    dire({niveau:'inconnu',message:'Copie du site non comparée à GitHub : '+e});
+  });
+})();
+</script>"""
+PAGES_AU_BANDEAU = ("accueil", "cms", "edit", "site")   # l'accueil, et les pages qui écrivent le site
+
 _PAGES = (("__A_ACCUEIL__", "accueil"), ("__A_ATELIER__", "atelier"), ("__A_CMS__", "cms"),
           ("__A_EDIT__", "edit"), ("__A_CAREER__", "career-ops"), ("__A_ANTHROPOS__", "anthropos"),
           ("__A_SITE__", "site"))
@@ -59,6 +86,8 @@ def render(template: str, token: str, profile_raw: str | None = None, page: str 
     nav = NAV
     for cle, ident in _PAGES:
         nav = nav.replace(cle, 'aria-current="page"' if page == ident else "")
+    if page in PAGES_AU_BANDEAU:
+        nav += BANDEAU
     out = template.replace("__NAV__", nav).replace("__TOKEN__", json.dumps(token))
     if profile_raw is not None:
         out = out.replace("__PROFILE__", json.dumps(profile_raw).replace("<", "\\u003c"))
