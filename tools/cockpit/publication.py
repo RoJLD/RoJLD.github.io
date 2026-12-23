@@ -19,7 +19,8 @@ from tools.cockpit import config, journal
 # (tools/servi_ailleurs.py), ce site n'en publie plus rien.
 PERIMETRE = ("profile.json", "site_texts.json", "index.html", "articles/", "projects/",
              "demos/", "explorer/", "highlights/", "graph/", "cv/prefab/",
-             "assets/js/cv-templates.js", "data/profile_graph.json")
+             "assets/js/cv-templates.js", "data/profile_graph.json",
+             "manifest.webmanifest", "sw.js")
 SOURCES = ("profile.json", "site_texts.json")
 DEPOT_PAGES = "RoJLD/RoJLD.github.io"
 URL_SITE = "https://robin-denis.com/"

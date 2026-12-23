@@ -24,3 +24,6 @@ Dockerfile* text eol=lf
 # Meme raison que pour *.sh ci-dessus : on inscrit la propriete dans le depot.
 sitemap.xml text eol=lf
 robots.txt text eol=lf
+# Idem pour les deux fichiers de tools/build_pwa.py.
+manifest.webmanifest text eol=lf
+sw.js text eol=lf

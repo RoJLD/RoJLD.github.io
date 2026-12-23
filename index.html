@@ -13,6 +13,20 @@
     <meta name="twitter:title" content="Robin Denis, Quant Finance">
     <meta name="twitter:description" content="Quantitative Researcher · ECE Paris 2026">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <!-- BUILD:pwa -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#060a12">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <script>
+    // Sur le domaine publié seulement : l'aperçu du cockpit sert cette page avec son jeton.
+    if ('serviceWorker' in navigator && location.hostname === "robin-denis.com") {
+        addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'})
+                .catch(function (e) { console.warn('hors ligne indisponible :', e); });
+        });
+    }
+    </script>
+    <!-- /BUILD:pwa -->
     <script defer data-domain="rojld.github.io" src="https://plausible.io/js/script.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

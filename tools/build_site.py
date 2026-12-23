@@ -633,9 +633,16 @@ def synchroniser_textes_statiques(html_page, textes_fr):
     return html_page
 
 
+def render_pwa(profile):
+    """Balises du `<head>` qui rendent le site installable (tools/build_pwa.py)."""
+    import build_pwa
+    return build_pwa.tete()
+
+
 # ── Registre des sections (extensible) ────────────────────────────────────────
 # name section HTML -> fonction render (marqueur <!-- BUILD:name -->)
 HTML_SECTIONS = {
+    "pwa": render_pwa,
     "blog": render_blog,
     "interests": render_interests,
     "testimonials": render_testimonials,
@@ -793,6 +800,13 @@ def build(profile_path=None, index_path=None, write=True, today=None):
         build_sitemap.build_sitemap(write=write)
     except Exception as exc:
         raise BuildError(f"génération du sitemap échouée : {exc}")
+    # Manifeste et service worker, EN DERNIER : `sw.js` porte l'empreinte de toutes les
+    # pages écrites plus haut.
+    try:
+        import build_pwa
+        build_pwa.build_pwa(profile, write=write)
+    except Exception as exc:
+        raise BuildError(f"génération de l'application installable échouée : {exc}")
     return out
 
 

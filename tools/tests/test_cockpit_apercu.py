@@ -98,6 +98,14 @@ def test_les_fichiers_caches_ignores_ou_hors_racine_sont_introuvables(srv, chemi
     assert _req(srv, "GET", chemin)[0] == 404
 
 
+def test_l_apercu_ne_sert_pas_le_service_worker_du_site(srv, racine):
+    """Il garderait sur disque des pages qui portent le jeton d'écriture (tools/build_pwa.py)."""
+    (racine / "sw.js").write_text("// site public", encoding="utf-8")
+    (racine / "autre.js").write_text("// site public", encoding="utf-8")
+    assert _req(srv, "GET", "/autre.js")[0] == 200
+    assert _req(srv, "GET", "/sw.js")[0] == 404 and _req(srv, "GET", "/sw.js?v=1")[0] == 404
+
+
 def test_git_injoignable_ne_sert_rien(racine, monkeypatch):
     """Fermé par défaut : sans réponse de git, on ne sait pas si le fichier est ignoré."""
     def casse(*a, **k):
