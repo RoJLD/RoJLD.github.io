@@ -22,7 +22,7 @@ pire que pas de `lastmod` : un explorateur qui s'y fie revisite au mauvais momen
 ou cesse de revisiter. On déclare l'ensemble des URL, et rien qu'on ne puisse garder
 vrai.
 
-OÙ IL EST BRANCHÉ. `build_site.py` l'appelle EN DERNIER, après ses huit frères
+OÙ IL EST BRANCHÉ. `build_site.py` l'appelle après ses huit frères, juste avant `build_pwa`
 (compté le 2026-10-20 : `build()` importe neuf générateurs, celui-ci compris ; ce
 paragraphe en annonçait six quand ils étaient déjà sept), donc la porte
 « Publier » du cockpit — qui lance `build_site.py` — le rejoue sans que personne ait

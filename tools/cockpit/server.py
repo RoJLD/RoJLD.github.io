@@ -178,6 +178,9 @@ ROUTES_GET["/anthropos"] = pages_anthropos.page_anthropos
 from tools.cockpit.pages import site as pages_site  # noqa: E402
 
 ROUTES_GET["/site"] = pages_site.page_site
+from tools.cockpit.pages import copie as pages_copie  # noqa: E402
+
+ROUTES_GET["/copie"] = pages_copie.get_copie
 
 
 class Handler(http.server.BaseHTTPRequestHandler):

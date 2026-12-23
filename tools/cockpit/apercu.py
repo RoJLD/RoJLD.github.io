@@ -174,7 +174,9 @@ class ApercuHandler(server.Handler):
         route = ROUTES_GET.get(chemin)
         if route is not None:
             return route(self)
-        fichier = fichier_servi(RACINE, chemin)
+        # Le service worker du site garde sur disque ce qu'il voit passer, et ces pages portent
+        # le jeton d'écriture : il n'existe pas dans l'aperçu (tools/build_pwa.py).
+        fichier = None if chemin == "/sw.js" else fichier_servi(RACINE, chemin)
         if fichier is None:
             return self._send(404, "text/plain; charset=utf-8", "introuvable".encode("utf-8"))
         octets = fichier.read_bytes()
