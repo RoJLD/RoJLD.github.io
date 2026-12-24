@@ -1180,11 +1180,11 @@
         },
         "bullets": {
           "fr": [
-            "Encadrement de 4 ingénieurs quant concevant des stratégies de couverture par collar dynamique (modèles stochastiques : Hull-White, Heston, Monte Carlo).",
+            "Encadrement de 4 élèves ingénieurs concevant des stratégies de couverture par collar dynamique (modèles stochastiques : Hull-White, Heston, Monte Carlo).",
             "Livraison d'un outil quantitatif d'aide à la décision en Python, en partenariat avec EY FSO."
           ],
           "en": [
-            "Led 4 quant engineers designing dynamic collar hedging strategies (stochastic models: Hull-White, Heston, Monte Carlo).",
+            "Led 4 engineering students designing dynamic collar hedging strategies (stochastic models: Hull-White, Heston, Monte Carlo).",
             "Delivered a quantitative decision-support tool in Python, in partnership with EY FSO."
           ]
         }
