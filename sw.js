@@ -2,7 +2,7 @@
 // Réseau d'abord, copie locale si le réseau manque. Seuls les chemins ci-dessous, tous
 // publics, passent par ici ; toute autre requête va au réseau comme sans ce fichier.
 const PREFIXE = 'robin-denis-site-';
-const VERSION = '6f1b95837b61133b';
+const VERSION = 'd6e11a4c1fc6568d';
 const CACHE = PREFIXE + VERSION;
 const CHEMINS = new Set([
   "/",

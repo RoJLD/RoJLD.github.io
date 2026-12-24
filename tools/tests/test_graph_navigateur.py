@@ -196,6 +196,8 @@ def test_un_long_panneau_tient_dans_le_cadre(navigateur, site, largeur, hauteur)
         p, c = page.locator("#panel").bounding_box(), page.locator(".g-stage").bounding_box()
         assert c["y"] <= p["y"] and p["y"] + p["height"] <= c["y"] + c["height"], nid
         assert page.evaluate(a_portee, ".gp-close"), nid
+        z = page.locator(".g-zoom").bounding_box()       # un téléphone garde le panneau ET le zoom
+        assert not _se_touchent(*([r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]] for r in (p, z))), nid
         page.mouse.move(p["x"] + 40, p["y"] + 40)
         page.mouse.wheel(0, 2000)                        # un vrai défilement, celui qu'a le visiteur
         page.wait_for_function("(() => { const p = document.getElementById('panel');"

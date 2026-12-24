@@ -291,12 +291,11 @@ def test_la_palette_claire_est_reellement_claire_et_la_sombre_sombre(page):
 # fond, lui, restait vrai : `#dfe4ec` est bien plus sombre que le plus sombre
 # des fonds clairs. Une garde qui ne regarde qu'une paire ne garde qu'une paire.
 #
-# Le plancher WCAG absolu ne peut PAS être étendu à ces variables : `--tx-3` vaut
-# 2,86 sur le fond clair et 3,48 sur le sombre (mesuré le 2026-10-20, identique
-# sur les neuf pages à palette ; texte tertiaire, atténué par choix de charte).
-# Exiger 4,5 partout serait rouge sur la production, donc faux.
+# Le plancher WCAG, lui, tient aussi pour ces variables depuis le 2026-12-24 (test suivant).
+# Avant, `--tx-3` valait 2,86 sur le fond clair et 3,48 sur le sombre : menu, dates et
+# étiquettes, écrits en 10 à 12 px, se lisaient mal.
 #
-# L'attendu vient donc de deux SECONDES LECTURES, aucune n'étant la valeur
+# L'attendu des deux gardes d'après vient de deux SECONDES LECTURES, aucune n'étant la valeur
 # testée ni une constante du dépôt :
 #
 #   * l'AUTRE thème de la même page — la palette sombre est le rendu de
@@ -305,8 +304,7 @@ def test_la_palette_claire_est_reellement_claire_et_la_sombre_sombre(page):
 #     le clair conserve entre 82,3 % et 91,4 % du contraste du sombre ;
 #   * les AUTRES pages du corpus — huit fichiers que la mutation ne touche pas.
 #     Mesuré le même jour : le contraste d'une variable de texte donnée est
-#     identique sur les neuf pages (--tx-1 15,03 · --tx-2 5,83 · --tx-3 2,86 en
-#     clair, écart nul).
+#     identique sur les neuf pages, écart nul.
 #
 # La tolérance retenue (moitié) n'est pas l'attendu — l'attendu est le contraste
 # mesuré ailleurs. Elle dit seulement jusqu'où une charte a le droit de bouger :
@@ -327,6 +325,26 @@ def _contrastes_du_texte(html: str, theme: str) -> dict[str, float]:
         f"le fond peint sur `body` ({var_fond}) n'est pas déclaré en {theme}")
     return {k: _contraste(pal[k], pal[var_fond])
             for k in pal if k.startswith("--tx")}
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+@pytest.mark.parametrize("page", PAGES_A_PALETTE)
+def test_chaque_texte_se_lit_sur_chaque_fond(page, theme):
+    """WCAG AA : 4,5 pour toute variable `--tx-*`, sur tout fond `--bg*` de la même palette."""
+    pal = _couleurs(_html_disque(page), theme)
+    mal = {f"{t} sur {f}": round(_contraste(pal[t], pal[f]), 2)
+           for t in pal if t.startswith("--tx") for f in pal if f.startswith("--bg")
+           if _contraste(pal[t], pal[f]) < 4.5}
+    assert not mal, (page, theme, mal)
+
+
+@pytest.mark.parametrize("page", PAGES_A_PALETTE)
+def test_le_vert_et_l_ambre_se_lisent_en_theme_clair(page):
+    """Ils écrivent la disponibilité et des étiquettes : 3,3 et 3,2 sur blanc avant le 2026-12-24."""
+    pal = _couleurs(_html_disque(page), "light")
+    for c in {"--green", "--warm"} & set(pal):
+        for f in ("--bg-0", "--bg-2"):
+            assert _contraste(pal[c], pal[f]) >= 4.5, (page, c, f)
 
 
 @pytest.mark.parametrize("page", PAGES_A_PALETTE)

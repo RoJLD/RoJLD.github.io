@@ -504,10 +504,12 @@ def render_modals(profile):
         builder = _MODAL_BUILDERS.get(typ)
         if builder is None:
             raise BuildError(f"journey ref type inconnu : {ref!r}")
-        body = builder(profile, eid)
+        slug = _ref_slug(ref)
+        body = builder(profile, eid).replace("<h3", f'<h3 id="{slug}-titre"', 1)
         out.append(
-            f'<div class="modal-ov" id="{_ref_slug(ref)}" onclick="closeModal(event)">'
-            f'<div class="modal-card" onclick="event.stopPropagation()">'
+            f'<div class="modal-ov" id="{slug}" onclick="closeModal(event)">'
+            f'<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="{slug}-titre" tabindex="-1"'
+            f' onclick="event.stopPropagation()">'
             f'<button class="modal-x" aria-label="Fermer" onclick="closeModal()">&times;</button>'
             f'<div class="modal-body">{body}</div></div></div>'
         )

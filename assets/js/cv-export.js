@@ -12,6 +12,7 @@
     ".cvx-overlay.cvx-open{display:flex}" +
     ".cvx-modal{background:#fff;color:#1a1a2e;border-radius:12px;max-width:520px;width:92%;" +
     "max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}" +
+    ".cvx-modal:focus{outline:none}" +
     ".cvx-modal h3{margin:0 0 4px;font-size:18px}" +
     ".cvx-sub{color:#666;font-size:13px;margin:0 0 16px}" +
     ".cvx-opt{display:block;width:100%;text-align:left;border:1px solid #e0e3f0;background:#f7f8ff;" +
@@ -97,6 +98,7 @@
       "<b>" + t().compose + "</b><span>" + t().composeSub + "</span>");
     comp.onclick = function () { viewCompose(body); };
     body.appendChild(full); body.appendChild(byp); body.appendChild(comp);
+    modal.focus({ preventScroll: true });
   }
 
   function findPrefab(id, lg) {
@@ -124,6 +126,7 @@
       grid.appendChild(a);
     });
     body.appendChild(grid);
+    modal.focus({ preventScroll: true });
   }
 
   function viewCompose(body) {
@@ -161,14 +164,36 @@
     cancel.onclick = close;
     actions.appendChild(gen); actions.appendChild(cancel);
     body.appendChild(actions);
+    modal.focus({ preventScroll: true });
   }
 
-  var overlay, modalBody;
+  // Le focus entre dans la fenêtre, y tourne avec Tab, et revient d'où il venait quand on
+  // appelle la fonction rendue. Sert aussi aux fenêtres de la frise (`openModal`, index.html).
+  // Tab est conduit d'un bout à l'autre : Safari, par défaut, saute les liens et sortirait.
+  function tenirFocus(boite) {
+    var avant = document.activeElement;
+    function surTab(e) {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+      var arrets = Array.prototype.filter.call(boite.querySelectorAll("a[href],button,input"),
+        function (x) { return !x.disabled && x.getClientRects().length; });
+      var n = arrets.length, i = arrets.indexOf(document.activeElement);
+      if (n) arrets[e.shiftKey ? (i > 0 ? i : n) - 1 : (i + 1) % n].focus();
+    }
+    document.addEventListener("keydown", surTab);
+    boite.focus({ preventScroll: true });
+    return function () {
+      document.removeEventListener("keydown", surTab);
+      if (avant && avant.focus) avant.focus({ preventScroll: true });
+    };
+  }
+
+  var overlay, modal, modalBody, rendreFocus = null;
   function ensureDom() {
     if (overlay) return;
     var st = document.createElement("style"); st.textContent = STYLE; document.head.appendChild(st);
     overlay = h("div", { class: "cvx-overlay" });
-    var modal = h("div", { class: "cvx-modal" });
+    modal = h("div", { class: "cvx-modal", role: "dialog", "aria-modal": "true", tabindex: "-1" });
     modalBody = h("div");
     modal.appendChild(modalBody);
     overlay.appendChild(modal);
@@ -178,8 +203,17 @@
     });
     document.body.appendChild(overlay);
   }
-  function open() { ensureDom(); viewMenu(modalBody); overlay.classList.add("cvx-open"); }
-  function close() { if (overlay) overlay.classList.remove("cvx-open"); }
+  function open() {
+    ensureDom();
+    modal.setAttribute("aria-label", t().title);
+    overlay.classList.add("cvx-open");
+    if (!rendreFocus) rendreFocus = tenirFocus(modal);
+    viewMenu(modalBody);
+  }
+  function close() {
+    if (overlay) overlay.classList.remove("cvx-open");
+    if (rendreFocus) { rendreFocus(); rendreFocus = null; }
+  }
 
   window.CVExport = {
     init: function (opts) {
@@ -197,5 +231,6 @@
     },
     open: open,
     close: close,
+    tenirFocus: tenirFocus,
   };
 })();
