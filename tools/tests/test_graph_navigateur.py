@@ -174,6 +174,36 @@ def test_un_clic_sur_un_noeud_ouvre_son_panneau(pointeur):
     assert _panneau(page) == "Python"
 
 
+def test_un_clic_sans_pointeur_ouvre_aussi_le_panneau(navigateur, site):
+    """Celui d'une aide technique : aucun `pointerdown` ne le précède."""
+    page = navigateur.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(site)
+    page.dispatch_event('.gnode[data-id="skill:Python"] circle', "click", {"bubbles": True})
+    assert _panneau(page) == "Python"
+    page.close()
+
+
+@pytest.mark.parametrize("largeur,hauteur", [(1440, 900), (1280, 720), (390, 844)])
+def test_un_long_panneau_tient_dans_le_cadre(navigateur, site, largeur, hauteur):
+    """Le cadre coupe ce qui dépasse : la croix ou le lien des nœuds les plus liés étaient hors d'atteinte."""
+    page = navigateur.new_page(viewport={"width": largeur, "height": hauteur})
+    page.goto(site)
+    a_portee = """s => { const e = document.querySelector(s), r = e.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; }"""
+    for nid in ("domain:dev", "education:ece", "domain:quant", "domain:data"):
+        page.evaluate("id => openPanel(byId[id])", nid)
+        page.locator(".g-stage").scroll_into_view_if_needed()
+        p, c = page.locator("#panel").bounding_box(), page.locator(".g-stage").bounding_box()
+        assert c["y"] <= p["y"] and p["y"] + p["height"] <= c["y"] + c["height"], nid
+        assert page.evaluate(a_portee, ".gp-close"), nid
+        page.mouse.move(p["x"] + 40, p["y"] + 40)
+        page.mouse.wheel(0, 2000)                        # un vrai défilement, celui qu'a le visiteur
+        page.wait_for_function("(() => { const p = document.getElementById('panel');"
+                               " return p.scrollTop + p.clientHeight >= p.scrollHeight - 1; })()")
+        assert page.evaluate(a_portee, "#pGo"), nid
+    page.close()
+
+
 def test_en_mode_cv_un_clic_choisit_un_domaine_et_un_autre_l_enleve(pointeur):
     page, appuyer = pointeur
     page.click("#cvToggle")
