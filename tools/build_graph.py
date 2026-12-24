@@ -11,6 +11,7 @@ import html
 import json
 import math
 import pathlib
+import sys
 
 import audience
 import nav
@@ -321,7 +322,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
       l.setAttribute('x2', t.x); l.setAttribute('y2', t.y);
     });
   }
-  etroit.addEventListener('change', placer);
+  etroit.addListener(placer);   // et non addEventListener, absent de Safari avant la version 14
   function svgPt(ev){
     const ctm = svg.getScreenCTM();
     if (!ctm) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
@@ -408,7 +409,6 @@ def e(s) -> str:
 
 
 def _load_topology(profile):
-    import sys
     cv = str(pathlib.Path(__file__).resolve().parent / "cv")
     if cv not in sys.path:
         sys.path.insert(0, cv)
@@ -537,7 +537,7 @@ FORMATS = {"bureau": (1000, 700), "telephone": (540, 780)}
 GRAVITE = 1.0       # rappel vers le centre, rapporté à l'attraction d'une arête de longueur idéale
 MARGE = 8           # entre le bord du dessin et ce qui y est posé
 ECART = 4           # entre deux nœuds, texte compris
-COIN_ZOOM = (62, 116)   # coin bas droit laissé libre : les boutons + et − le recouvrent
+COIN_ZOOM = (86, 148)   # coin bas droit laissé libre sous les boutons + et − (au pire : 320x568 et 390x740)
 
 
 def _largeur_texte(n):
@@ -550,8 +550,8 @@ def _ranger(nodes, voulu, ordre, width, height):
     """{id: (x, y, côté)} : chaque nœud, avec son texte, à la place libre la plus proche de `voulu`.
 
     `côté` vaut 1 si le texte est à droite du nœud, -1 à gauche. Les nœuds passent dans l'ordre
-    `ordre` ; un nœud sans place libre garde la position voulue, texte à droite (jamais le cas du
-    vrai profil, gardé par `test_build_graph.py::test_le_vrai_graphe_est_lisible`)."""
+    `ordre`. Un nœud sans place libre garde la position voulue, texte à droite, et le build le dit :
+    agrandir alors le dessin dans `FORMATS`."""
     par_id = {n["id"]: n for n in nodes}
     pris = [(width - COIN_ZOOM[0], height - COIN_ZOOM[1], width, height)]
     places = {}
@@ -588,6 +588,7 @@ def _ranger(nodes, voulu, ordre, width, height):
             places[nid] = (float(x), float(y), cote)
         else:
             places[nid] = (round(vx, 2), round(vy, 2), 1)
+            print(f"[build_graph] ATTENTION : pas de place libre pour {nid} en {width}x{height}", file=sys.stderr)
     return places
 
 

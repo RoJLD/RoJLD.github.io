@@ -154,6 +154,13 @@ def test_des_parties_sans_lien_ne_s_ecrasent_pas():
         assert max(math.dist(a, b) for a in etoile for b in etoile) > 200
 
 
+def test_un_noeud_sans_place_libre_est_annonce(capsys):
+    nodes = [{"id": f"n{i}", "type": "skill", "fr": "x" * 30, "en": "x"} for i in range(12)]
+    pos = bg.compute_layout(nodes, [], 260, 200)
+    assert len(pos) == 12                                # aucun nœud n'est perdu
+    assert "pas de place libre pour n" in capsys.readouterr().err
+
+
 def test_le_texte_a_gauche_est_ancre_a_droite():
     p = json.loads((bg.ROOT / "profile.json").read_text(encoding="utf-8"))
     out, cotes = bg.render_graph_page(p), []
