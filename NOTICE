@@ -1,0 +1,15 @@
+Required Notice: Copyright 2026 Robin Denis (https://github.com/RoJLD)
+
+The license in LICENSE.md covers the code of this site and of its tools (the pages, scripts and styles, tools/,
+assets/js/).
+
+It does not cover, and gives no right to reuse:
+
+- the recommendation letters in recommandations/, which belong to their authors and are shown with their agreement;
+- the photographs (photo.jpg, photo_avatar.jpg, images/) and the icons;
+- the resumes, letters and personal texts about Robin Denis (cv/, letters/, profile.json, site_texts.json, articles/,
+  docs/faits-du-cv.md).
+
+All rights in those are reserved.
+
+Third-party libraries and fonts the pages load from the network (highlight.js, Google Fonts) keep their own licenses.
