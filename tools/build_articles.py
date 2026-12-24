@@ -46,8 +46,8 @@ class BuildError(Exception):
 # ── CSS : repris verbatim de la page écrite à la main (design-system du site) ──
 _CSS = """
         :root{--serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--ease:cubic-bezier(.4,0,.2,1)}
-        [data-theme="dark"]{--bg:#060a12;--bg-2:#111a2e;--border:#1a2847;--tx-1:#e6eaf3;--tx-2:#8b9aba;--tx-3:#54678a;--accent:#3b82f6;--accent-g:rgba(59,130,246,.1);--glass:rgba(10,16,32,.75)}
-        [data-theme="light"]{--bg:#f5f7fa;--bg-2:#fff;--border:#d8dfe9;--tx-1:#1a2035;--tx-2:#546178;--tx-3:#8594ad;--accent:#2563eb;--accent-g:rgba(37,99,235,.06);--glass:rgba(245,247,250,.8)}
+        [data-theme="dark"]{--bg:#060a12;--bg-2:#111a2e;--border:#1a2847;--tx-1:#e6eaf3;--tx-2:#8b9aba;--tx-3:#7a8bab;--accent:#3b82f6;--accent-g:rgba(59,130,246,.1);--glass:rgba(10,16,32,.75)}
+        [data-theme="light"]{--bg:#f5f7fa;--bg-2:#fff;--border:#d8dfe9;--tx-1:#1a2035;--tx-2:#546178;--tx-3:#5f6c84;--accent:#2563eb;--accent-g:rgba(37,99,235,.06);--glass:rgba(245,247,250,.8)}
         *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
         body{font-family:var(--sans);background:var(--bg);color:var(--tx-1);line-height:1.8;font-size:16px;-webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
         nav{position:fixed;top:0;width:100%;z-index:100;padding:14px 0;background:var(--glass);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}

@@ -37,8 +37,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--radius:14px;--ease:cubic-bezier(.4,0,.2,1)}
-[data-theme="dark"]{--bg-0:#060a12;--bg-1:#0a1020;--bg-2:#111a2e;--bg-3:#162244;--border:#1a2847;--border-hi:#253a68;--tx-1:#e6eaf3;--tx-2:#8b9aba;--tx-3:#54678a;--accent:#3b82f6;--glass:rgba(10,16,32,.75);--shadow:rgba(0,0,0,.3)}
-[data-theme="light"]{--bg-0:#f5f7fa;--bg-1:#edf0f5;--bg-2:#ffffff;--bg-3:#f0f3f8;--border:#d8dfe9;--border-hi:#c2cbda;--tx-1:#1a2035;--tx-2:#546178;--tx-3:#8594ad;--accent:#2563eb;--glass:rgba(245,247,250,.8);--shadow:rgba(0,0,0,.06)}
+[data-theme="dark"]{--bg-0:#060a12;--bg-1:#0a1020;--bg-2:#111a2e;--bg-3:#162244;--border:#1a2847;--border-hi:#253a68;--tx-1:#e6eaf3;--tx-2:#8b9aba;--tx-3:#7a8bab;--accent:#3b82f6;--glass:rgba(10,16,32,.75);--shadow:rgba(0,0,0,.3)}
+[data-theme="light"]{--bg-0:#f5f7fa;--bg-1:#edf0f5;--bg-2:#ffffff;--bg-3:#f0f3f8;--border:#d8dfe9;--border-hi:#c2cbda;--tx-1:#1a2035;--tx-2:#546178;--tx-3:#5f6c84;--accent:#2563eb;--glass:rgba(245,247,250,.8);--shadow:rgba(0,0,0,.06)}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 body{font-family:var(--sans);background:var(--bg-0);color:var(--tx-1);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .5s var(--ease),color .5s var(--ease)}
 nav{position:fixed;top:0;width:100%;z-index:100;padding:12px 0;background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);border-bottom:1px solid var(--border)}
@@ -91,7 +91,7 @@ header.hd p{color:var(--tx-2);font-size:15px;max-width:600px;margin:6px auto 0}
 .g-panel .gp-close{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--tx-3);font-size:18px;line-height:1}
 .g-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--tx-2);font-size:14px;font-family:var(--sans);pointer-events:none}
 footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
-@media(max-width:640px){.wrap{padding:88px 14px 18px}.g-cv{margin-left:0;width:100%}.g-panel{top:auto;bottom:12px;right:12px;left:12px;width:auto}.g-stage{height:62vh}}
+@media(max-width:640px){.wrap{padding:88px 14px 18px}.g-cv{margin-left:0;width:100%}.g-panel{top:auto;bottom:12px;right:58px;left:12px;width:auto}.g-stage{height:62vh}}
 @media(max-width:1620px){.nav-r{gap:14px}.nav-r a{font-size:11px;letter-spacing:.02em;padding-block:4px}.nav-brand{font-size:18px;margin-right:20px}.nav-i{padding-left:max(20px,calc(50% - 576px));padding-right:20px}.nav-btns{margin-left:12px}.ctrl-btn{width:34px;height:34px}}
 @media(max-width:1150px){.nav-r{gap:11px}.nav-r a{font-size:10.5px;letter-spacing:.01em;padding-block:4px}.nav-brand{font-size:17px;margin-right:14px}.nav-i{padding-left:max(14px,calc(50% - 576px));padding-right:14px}.nav-btns{margin-left:8px}.ctrl-btn{width:32px;height:32px}}
 @media(max-width:1023px){/* AUCUN `order:` ici : sous ce seuil l'ordre visuel doit rester celui du DOM (WCAG 2.4.3, niveau A). Mesures, hauteurs et contre-exemple : tools/nav.py, section « ordre de tabulation sous 1024 px ». */nav{position:static;padding:10px 0}.nav-i{flex-wrap:wrap;row-gap:6px;padding:0 18px}.nav-brand{font-size:19px}.nav-btns{margin-left:auto}.nav-btns::before{display:none}.ctrl-btn{width:38px;height:38px}.nav-r{flex:1 1 100%;flex-wrap:wrap;row-gap:2px;column-gap:14px;overflow:visible;padding-block:0}.nav-r a{font-size:11px;letter-spacing:.02em;padding-block:5px}.wrap{padding:22px 14px 18px}}
@@ -605,7 +605,7 @@ def disposer(nodes, edges, width=1000, height=700, iterations=300):
     Des forces rapprochent les nœuds liés et écartent les autres, puis `_ranger` pose chacun sans
     qu'il en recouvre un autre. Le rappel vers le centre est ce qui tient ensemble les parties du
     graphe qu'aucune arête ne relie : sans lui elles s'éloignaient sans limite, et la mise à
-    l'échelle écrasait 71 nœuds sur 74 dans un coin (mesuré le 2026-12-24).
+    l'échelle écrasait 70 nœuds sur 74 en haut, à droite du centre (mesuré le 2026-12-24).
 
     Le calcul amplifie tout écart : un seul sinus faux d'un dernier bit au départ peut déplacer
     73 nœuds sur 74 à l'arrivée, de plus de 10 px (mesuré le 2026-12-24). D'où aucune fonction

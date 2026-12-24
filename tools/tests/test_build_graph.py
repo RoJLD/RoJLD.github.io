@@ -100,7 +100,7 @@ DESSINS = [pytest.param(1000, 700, id="bureau"), pytest.param(540, 780, id="tele
 
 @pytest.mark.parametrize("w,h", DESSINS)
 def test_le_vrai_graphe_est_lisible(w, h):
-    """Le 2026-12-24, 71 nœuds sur 74 tenaient dans un coin de la page, sur 4 cases occupées de 36."""
+    """Le 2026-12-24, 70 nœuds sur 74 tenaient en haut de la page, à droite du centre, sur 4 cases occupées de 36."""
     nodes, edges = _vrai_graphe()
     pos = bg.compute_layout(nodes, edges, w, h)
     pts = [pos[n["id"]] for n in nodes]
