@@ -1,4 +1,4 @@
-import json, pathlib, sys
+import json, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # tools/
 import build_graph as bg
 
@@ -62,6 +62,34 @@ def test_layout_deterministic_and_bounded():
     coords = [c for nid, c in a.items() if nid != "identity:self"]
     assert len(set(coords)) == len(coords)           # aucune coordonnée exacte dupliquée (A2)
     assert set(a.keys()) == {n["id"] for n in nodes}
+
+
+class _AutreBibliothequeC:
+    """`math` tel qu'un autre système le rendrait : toute fonction qu'IEEE 754 n'oblige pas à
+    arrondir au plus près (sin, cos, hypot, pow…) y est fausse d'un dernier bit."""
+
+    def __getattr__(self, nom):
+        vrai = getattr(math, nom)
+        if nom == "sqrt" or not callable(vrai):
+            return vrai
+        return lambda *a: math.nextafter(vrai(*a), math.inf)
+
+
+def test_layout_ne_depend_pas_de_la_bibliotheque_c(monkeypatch):
+    """Le site se construit sous Windows et sous Linux : la page doit être la même. Mesuré le
+    2026-12-24, le dernier bit de quelques sinus déplaçait 73 nœuds sur 74 du vrai profil."""
+    p = json.loads((bg.ROOT / "profile.json").read_text(encoding="utf-8"))
+    nodes, edges = bg.graph_nodes(p), bg.graph_edges(p)
+    ici = bg.compute_layout(nodes, edges)
+    monkeypatch.setattr(bg, "math", _AutreBibliothequeC())
+    assert bg.math.cos(1.0) != math.cos(1.0)         # contre-vacuité : l'autre système diffère
+    assert bg.compute_layout(nodes, edges) == ici
+
+
+def test_cos_sin_de_la_page_sont_ceux_de_math():
+    for i in range(629):
+        cos, sin = bg._cos_sin(i / 100)
+        assert abs(cos - math.cos(i / 100)) < 1e-13 and abs(sin - math.sin(i / 100)) < 1e-13
 
 
 def test_node_href_mapping():

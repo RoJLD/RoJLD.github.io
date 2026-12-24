@@ -2,7 +2,7 @@
 """build_graph.py — génère graph/index.html : le profil comme réseau interactif.
 
 Topologie réutilisée de profile_pipeline.build_profile_graph (source unique, SP6) ;
-layout force-directed déterministe pur-Python ; labels bilingues re-dérivés de
+layout force-directed pur-Python, le même sur tous les systèmes ; labels bilingues re-dérivés de
 profile.json ; SVG pré-rendu self-contained + données embarquées.
 """
 from __future__ import annotations
@@ -492,7 +492,33 @@ def graph_nodes(profile):
     return out
 
 
+def _cos_sin(angle):
+    """(cos, sin) d'un angle de [0, 2π], par leurs séries : les mêmes bits sur tous les postes.
+
+    `math.cos` et `math.sin` appellent la bibliothèque C du système, dont le dernier bit varie
+    d'un système à l'autre ; `+ - * /` et `math.sqrt` sont arrondis pareil partout (IEEE 754)."""
+    cos = terme = 1.0
+    sin = 0.0
+    for k in range(1, 41):                               # (2π)^40 / 40! < 1e-15
+        terme *= angle / k
+        if k % 2:
+            sin += terme if k % 4 == 1 else -terme
+        else:
+            cos += terme if k % 4 == 0 else -terme
+    return cos, sin
+
+
+def _norme(dx, dy):
+    return math.sqrt(dx * dx + dy * dy)
+
+
 def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
+    """Positions des nœuds, les mêmes au bit près sous Linux et sous Windows.
+
+    Le calcul amplifie tout écart : quatre sinus faux d'un dernier bit au départ déplacent
+    73 nœuds sur 74 à l'arrivée, jusqu'à 4 px (mesuré le 2026-12-24). D'où
+    aucune fonction de `math` autre que `sqrt` ici, gardé par
+    `test_build_graph.py::test_layout_ne_depend_pas_de_la_bibliotheque_c`."""
     ids = [n["id"] for n in nodes]
     n = len(ids)
     if n == 0:
@@ -507,7 +533,8 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
             pos[nid] = [cx, cy]
         else:
             ang = 2 * math.pi * i / n
-            pos[nid] = [cx + R * math.cos(ang), cy + R * math.sin(ang)]
+            cos, sin = _cos_sin(ang)
+            pos[nid] = [cx + R * cos, cy + R * sin]
     adj = [(idx[ed["source"]], idx[ed["target"]])
            for ed in edges if ed["source"] in idx and ed["target"] in idx]
     t = width / 10.0
@@ -519,7 +546,7 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
                 a, b = ids[i], ids[j]
                 dx = pos[a][0] - pos[b][0]
                 dy = pos[a][1] - pos[b][1]
-                dist = math.hypot(dx, dy) or 0.01
+                dist = _norme(dx, dy) or 0.01
                 f = k * k / dist
                 ux, uy = dx / dist, dy / dist
                 disp[a][0] += ux * f; disp[a][1] += uy * f
@@ -528,7 +555,7 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
             a, b = ids[si], ids[ti]
             dx = pos[a][0] - pos[b][0]
             dy = pos[a][1] - pos[b][1]
-            dist = math.hypot(dx, dy) or 0.01
+            dist = _norme(dx, dy) or 0.01
             f = dist * dist / k
             ux, uy = dx / dist, dy / dist
             disp[a][0] -= ux * f; disp[a][1] -= uy * f
@@ -537,7 +564,7 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
             if nid == "identity:self":
                 continue
             ddx, ddy = disp[nid]
-            d = math.hypot(ddx, ddy) or 0.01
+            d = _norme(ddx, ddy) or 0.01
             step = min(d, t)
             pos[nid][0] += ddx / d * step
             pos[nid][1] += ddy / d * step
