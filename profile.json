@@ -1,7 +1,7 @@
 {
   "$schema": "https://roblastar.github.io/profile-schema/v1.json",
   "$version": "1.1.0",
-  "$updated": "2026-10-12",
+  "$updated": "2026-12-25",
   "domains": [
     {
       "id": "quant",
@@ -353,7 +353,7 @@
       "bullets": {
         "fr": [
           "Pilotage de la R&D sur la synchronisation des régimes crypto/TradFi dans le projet « CryptoExploration » : détection et évaluation des fluctuations d'actifs sur protocoles émergents, pipelines de données et modèles statistiques sur 12+ ans de données de marché journalières.",
-          "Conception de modèles de Markov cachés à 3 états (Baum-Welch, Viterbi) analysant 3 200+ observations journalières pour segmenter les microstructures de marché.",
+          "Conception de modèles de Markov cachés à 3 états (Baum-Welch, Viterbi) analysant 3 200+ observations journalières pour segmenter les régimes de marché.",
           "Évaluation du couplage entre régimes crypto et 7 indicateurs macro-financiers via un protocole d'event study, des fenêtres glissantes de 30 à 252 jours et 2 000 tests de permutation.",
           "Traitement de la non-stationnarité des séries temporelles (tests ADF/KPSS) par bootstrap par blocs et correction FDR de Benjamini-Hochberg sur une grille de 56 cellules testées.",
           "Création et automatisation d'un pipeline ETL d'ingestion multi-sources (3 APIs : Binance via CCXT, Yahoo Finance, FRED) traitant 12+ ans d'historique journalier au format Parquet.",
@@ -362,7 +362,7 @@
         ],
         "en": [
           "Led R&D on crypto/TradFi regime synchronization within the 'CryptoExploration' project: detection and evaluation of asset fluctuations on emerging protocols, with data pipelines and statistical models over 12+ years of daily market data.",
-          "Engineered 3-state Hidden Markov Models (Baum-Welch, Viterbi) analyzing 3,200+ daily observations to segment market microstructures.",
+          "Engineered 3-state Hidden Markov Models (Baum-Welch, Viterbi) analyzing 3,200+ daily observations to segment market regimes.",
           "Assessed the coupling between crypto regimes and 7 macro-financial indicators via an event-study protocol, rolling windows of 30–252 days, and 2,000 permutation tests.",
           "Handled time-series non-stationarity (ADF/KPSS tests) using block bootstrap and Benjamini-Hochberg FDR correction across a 56-cell test grid.",
           "Built and automated a multi-source ETL ingestion pipeline (3 APIs: Binance via CCXT, Yahoo Finance, FRED) processing 12+ years of daily history in Parquet.",
@@ -503,7 +503,7 @@
       },
       "type": "stage",
       "start": "2024-06",
-      "end": "2024-12",
+      "end": "2024-11",
       "current": false,
       "bullets": {
         "fr": [
@@ -569,7 +569,7 @@
       {
         "name": "Python",
         "weight": 0.95,
-        "level": "expert",
+        "level": "advanced",
         "last_used": "2026-03",
         "decay_class": "slow",
         "contexts": [
@@ -601,7 +601,7 @@
         "name": "VBA",
         "weight": 0.82,
         "level": "advanced",
-        "last_used": "2024-12",
+        "last_used": "2024-11",
         "decay_class": "medium",
         "contexts": [
           "finance",
@@ -615,7 +615,7 @@
       {
         "name": "Java",
         "weight": 0.45,
-        "level": "intermediate",
+        "level": "beginner",
         "last_used": "2024-06",
         "decay_class": "medium",
         "contexts": [
@@ -626,7 +626,7 @@
       {
         "name": "C/C++",
         "weight": 0.4,
-        "level": "intermediate",
+        "level": "beginner",
         "last_used": "2024-01",
         "decay_class": "slow",
         "contexts": [
@@ -693,7 +693,7 @@
         "name": "Risk Management",
         "weight": 0.88,
         "level": "advanced",
-        "last_used": "2024-12",
+        "last_used": "2024-11",
         "decay_class": "slow",
         "contexts": [
           "risk"
@@ -821,7 +821,7 @@
         "name": "Compliance",
         "weight": 0.7,
         "level": "intermediate",
-        "last_used": "2024-12",
+        "last_used": "2024-11",
         "decay_class": "medium",
         "contexts": [
           "risk"
@@ -834,7 +834,7 @@
         "name": "Actuariat",
         "weight": 0.6,
         "level": "intermediate",
-        "last_used": "2024-12",
+        "last_used": "2024-11",
         "decay_class": "slow",
         "contexts": [
           "risk"
@@ -956,44 +956,6 @@
       "en": "Engineering & infrastructure"
     }
   },
-  "hidden_edge": {
-    "description": "Combinaisons rares identifiées par croisement de skills",
-    "combos": [
-      {
-        "id": "quant_defi",
-        "skills": [
-          "Finance Quantitative",
-          "DeFi / Blockchain",
-          "Machine Learning"
-        ],
-        "rarity": "very_rare",
-        "market_premium_pct": 20,
-        "narrative": "Quant avec expérience on-chain, profil quasi inexistant sur le marché FR"
-      },
-      {
-        "id": "treasury_dev",
-        "skills": [
-          "Trésorerie d'entreprise",
-          "Python",
-          "ETL / Data Pipelines"
-        ],
-        "rarity": "rare",
-        "market_premium_pct": 15,
-        "narrative": "Trésorier qui code : pont entre finance corporate et engineering"
-      },
-      {
-        "id": "risk_quant",
-        "skills": [
-          "Risk Management",
-          "Calcul Stochastique",
-          "Compliance"
-        ],
-        "rarity": "uncommon",
-        "market_premium_pct": 10,
-        "narrative": "Risk Manager avec background stochastique, rare chez les juniors"
-      }
-    ]
-  },
   "languages": [
     {
       "code": "fr",
@@ -1051,6 +1013,253 @@
     "Data Analyst"
   ],
   "projects": [
+    {
+      "id": "pfe-hedging",
+      "name": {
+        "fr": "Couverture dynamique en assurance/banque (PFE × EY)",
+        "en": "Dynamic hedging in insurance/banking (Capstone × EY)"
+      },
+      "type": "academic",
+      "date": "2025 — 2026",
+      "context": "ece",
+      "summary": {
+        "fr": "Projet de fin d'études en partenariat EY : modélisation et pilotage de stratégies de couverture dynamique sur portefeuilles dérivés, avec points hebdomadaires EY et livrables (note de cadrage, état de l'art, prototype, soutenance).",
+        "en": "Capstone project in partnership with EY: modeling and steering of dynamic hedging strategies on derivative portfolios, with weekly EY check-ins and deliverables (scoping note, literature review, prototype, defense)."
+      },
+      "tags": [
+        "finance",
+        "hedging",
+        "derivatives",
+        "quant"
+      ],
+      "domains": [
+        "quant",
+        "risk",
+        "finance",
+        "research"
+      ],
+      "featured": true,
+      "impact": {
+        "fr": "Projet de fin d'études, chef de projet",
+        "en": "Capstone project, project lead"
+      },
+      "stack": [
+        "Finance de marché",
+        "Calcul stochastique",
+        "Python"
+      ],
+      "links": {
+        "article": "articles/couverture-dynamique.html"
+      },
+      "cv": {
+        "group": "academic",
+        "start": "2025-09",
+        "end": "2026-02",
+        "title": {
+          "fr": "Projet de fin d'études : Hedging dynamique (ECE × EY), Paris",
+          "en": "End-of-Studies Project: Dynamic Hedging (ECE × EY), Paris"
+        },
+        "role": {
+          "fr": "Chef de projet",
+          "en": "Project Manager"
+        },
+        "bullets": {
+          "fr": [
+            "Coordination de 4 élèves ingénieurs sur des stratégies de couverture par collar dynamique (modèles Black-Scholes et Heston, simulation de Monte-Carlo).",
+            "Livraison d'un outil quantitatif d'aide à la décision en Python, en partenariat avec EY FSO."
+          ],
+          "en": [
+            "Coordinated 4 engineering students on dynamic collar hedging strategies (Black-Scholes and Heston models, Monte Carlo simulation).",
+            "Delivered a quantitative decision-support tool in Python, in partnership with EY FSO."
+          ]
+        }
+      }
+    },
+    {
+      "id": "tms-bouygues",
+      "name": "Treasury Management System (Bouygues Telecom)",
+      "type": "professional",
+      "date": "2025",
+      "context": "bouygues_2025",
+      "summary": "Conception et déploiement en production d'un TMS (Python/SQL/VBA, ODBC) : ~4h/jour gagnées pour l'équipe trésorerie, prévisions de cash automatisées, pricing d'IRS intégré, pipelines ETL Dataiku/BigQuery.",
+      "tags": [
+        "finance",
+        "treasury",
+        "python",
+        "data-eng"
+      ],
+      "domains": [
+        "finance",
+        "dev",
+        "data"
+      ],
+      "impact": "~4h économisées par jour",
+      "stack": [
+        "Python",
+        "SQL",
+        "VBA",
+        "ODBC",
+        "BigQuery",
+        "Dataiku"
+      ],
+      "code_status": "Propriété Bouygues Telecom"
+    },
+    {
+      "id": "crypto-exploration",
+      "name": "CryptoExploration — recherche quant DeFi (ALTEN)",
+      "type": "professional",
+      "date": "2026",
+      "context": "alten_2026",
+      "summary": "Détection et évaluation des fluctuations d'actifs sur protocoles DeFi émergents : modèles statistiques/ML (HMM, transfert d'entropie, copules, causalité), collecte on-chain automatisée (TVL, APY, Volume), env. reproductible Docker/Azure DevOps.",
+      "tags": [
+        "quant",
+        "defi",
+        "ml",
+        "data-eng"
+      ],
+      "domains": [
+        "quant",
+        "data",
+        "defi",
+        "ai"
+      ],
+      "impact": "Analyse de 10+ protocoles, 3 modèles ML déployés",
+      "stack": [
+        "Python",
+        "Machine Learning",
+        "DeFi",
+        "Data Engineering"
+      ],
+      "code_status": "Propriété ALTEN"
+    },
+    {
+      "id": "hmm-studio",
+      "name": "hmm-studio — Modèles de Markov cachés contraints",
+      "type": "personal",
+      "date": "2026",
+      "context": "personal",
+      "summary": "Bibliothèque HMM Python (pip-installable, compatible scikit-learn, native Jupyter) : moteur Baum-Welch contraint (topologies left-right/Bakis, priors de Dirichlet, NHMM, apprentissage supervisé) et studio optionnel FastAPI/React. Licence MIT.",
+      "tags": [
+        "ml",
+        "quant",
+        "python",
+        "open-source"
+      ],
+      "domains": [
+        "quant",
+        "data",
+        "research"
+      ],
+      "links": {
+        "github": "https://github.com/RoJLD/HMMstudio"
+      }
+    },
+    {
+      "id": "derivatives-pricer",
+      "name": "Pricer d'options européennes (Black-Scholes)",
+      "type": "academic",
+      "date": "ECE Paris",
+      "context": "ece",
+      "summary": "Pricing d'options européennes en temps réel (call/put + delta) — la démo interactive de la page d'accueil. Formule fermée de Black-Scholes.",
+      "tags": [
+        "quant",
+        "finance",
+        "derivatives",
+        "python"
+      ],
+      "domains": [
+        "quant",
+        "finance"
+      ],
+      "links": {
+        "demo": "demos/#bs"
+      },
+      "snippet": {
+        "lang": "python",
+        "label": "Black-Scholes — prix call/put + delta",
+        "file": "snippets/derivatives-pricer.py"
+      }
+    },
+    {
+      "id": "monte-carlo-gbm",
+      "name": "Simulation Monte-Carlo — Mouvement Brownien Géométrique",
+      "type": "academic",
+      "date": "ECE Paris",
+      "context": "ece",
+      "summary": "Génération de trajectoires GBM pour le pricing d'options par simulation — la 2ᵉ démo interactive de la page d'accueil.",
+      "tags": [
+        "quant",
+        "finance",
+        "python",
+        "simulation"
+      ],
+      "domains": [
+        "quant",
+        "data"
+      ],
+      "links": {
+        "demo": "demos/#mc"
+      },
+      "snippet": {
+        "lang": "python",
+        "label": "Trajectoires GBM vectorisées (NumPy)",
+        "file": "snippets/monte-carlo-gbm.py"
+      }
+    },
+    {
+      "id": "ppe-politique-monetaire",
+      "name": "Recherche & fixation de la politique monétaire (PPE)",
+      "type": "academic",
+      "date": "2023",
+      "context": "ece",
+      "summary": "Projet de recherche (PPE) sur la conduite et la fixation de la politique monétaire.",
+      "tags": [
+        "finance",
+        "python"
+      ],
+      "domains": [
+        "finance",
+        "research"
+      ],
+      "links": {
+        "github": "https://github.com/RoJLD/PPE_Recherche_et_fixation_mon-taire"
+      },
+      "cv": {
+        "group": "academic",
+        "start": "2023-09",
+        "end": "2024-02",
+        "title": {
+          "fr": "Projet de mi-études : Objectifs monétaires des banques centrales (ECE)",
+          "en": "Mid-Studies Project: Central-Bank Monetary Objectives (ECE)"
+        },
+        "bullets": {
+          "fr": [
+            "Problématique : comment fixer les objectifs monétaires des banques centrales pour vaincre l'inflation sans étouffer la croissance ni débrider la prise de risque du secteur privé."
+          ],
+          "en": [
+            "Research question: how to set central banks' monetary objectives to curb inflation without stifling growth or unleashing private-sector risk-taking."
+          ]
+        }
+      }
+    },
+    {
+      "id": "vba-index-tool",
+      "name": "Outil VBA d'analyse & visualisation d'indices boursiers",
+      "type": "academic",
+      "date": "ECE Paris",
+      "context": "ece",
+      "summary": "Outil Excel/VBA : récupération automatique de cours, calcul d'indicateurs techniques (moyennes mobiles, RSI, volatilité) et graphiques dynamiques (CAC 40, S&P 500…).",
+      "tags": [
+        "vba",
+        "finance",
+        "data-eng"
+      ],
+      "domains": [
+        "finance",
+        "data"
+      ],
+      "code_status": "Code sur demande"
+    },
     {
       "id": "elysium",
       "name": {
@@ -1129,108 +1338,6 @@
       }
     },
     {
-      "id": "pfe-hedging",
-      "name": {
-        "fr": "Couverture dynamique en assurance/banque (PFE × EY)",
-        "en": "Dynamic hedging in insurance/banking (Capstone × EY)"
-      },
-      "type": "academic",
-      "date": "2025 — 2026",
-      "context": "ece",
-      "summary": {
-        "fr": "Projet de fin d'études en partenariat EY : modélisation et pilotage de stratégies de couverture dynamique sur portefeuilles dérivés, avec points hebdomadaires EY et livrables (note de cadrage, état de l'art, prototype, soutenance).",
-        "en": "Capstone project in partnership with EY: modeling and steering of dynamic hedging strategies on derivative portfolios, with weekly EY check-ins and deliverables (scoping note, literature review, prototype, defense)."
-      },
-      "tags": [
-        "finance",
-        "hedging",
-        "derivatives",
-        "quant"
-      ],
-      "domains": [
-        "quant",
-        "risk",
-        "finance",
-        "research"
-      ],
-      "featured": true,
-      "impact": {
-        "fr": "Projet de fin d'études, chef de projet",
-        "en": "Capstone project, project lead"
-      },
-      "stack": [
-        "Finance de marché",
-        "Calcul stochastique",
-        "Python"
-      ],
-      "links": {
-        "article": "articles/couverture-dynamique.html"
-      },
-      "cv": {
-        "group": "academic",
-        "start": "2025-09",
-        "end": "2026-02",
-        "title": {
-          "fr": "Projet de fin d'études : Hedging dynamique (ECE × EY), Paris",
-          "en": "End-of-Studies Project: Dynamic Hedging (ECE × EY), Paris"
-        },
-        "role": {
-          "fr": "Chef de projet",
-          "en": "Project Manager"
-        },
-        "bullets": {
-          "fr": [
-            "Encadrement de 4 élèves ingénieurs concevant des stratégies de couverture par collar dynamique (modèles stochastiques : Hull-White, Heston, Monte Carlo).",
-            "Livraison d'un outil quantitatif d'aide à la décision en Python, en partenariat avec EY FSO."
-          ],
-          "en": [
-            "Led 4 engineering students designing dynamic collar hedging strategies (stochastic models: Hull-White, Heston, Monte Carlo).",
-            "Delivered a quantitative decision-support tool in Python, in partnership with EY FSO."
-          ]
-        }
-      }
-    },
-    {
-      "id": "anthropos",
-      "name": "Anthropos — Career OS & Life Architect",
-      "type": "personal",
-      "date": "2026",
-      "context": "personal",
-      "summary": "Plateforme local-first (FastAPI) de gestion de carrière et de développement personnel : career management, recherche d'emploi, architecture de vie. API-first.",
-      "tags": [
-        "python",
-        "architecture"
-      ],
-      "domains": [
-        "dev",
-        "product",
-        "ai"
-      ],
-      "code_status": "Privé — dépôt non public"
-    },
-    {
-      "id": "hmm-studio",
-      "name": "hmm-studio — Modèles de Markov cachés contraints",
-      "type": "personal",
-      "date": "2026",
-      "context": "personal",
-      "summary": "Bibliothèque HMM Python (pip-installable, compatible scikit-learn, native Jupyter) : moteur Baum-Welch contraint (topologies left-right/Bakis, priors de Dirichlet, NHMM, apprentissage supervisé) et studio optionnel FastAPI/React. Licence MIT.",
-      "tags": [
-        "ml",
-        "quant",
-        "python",
-        "open-source"
-      ],
-      "domains": [
-        "quant",
-        "data",
-        "research"
-      ],
-      "links": {
-        "github": "https://github.com/RoJLD/HMMstudio"
-      }
-    },
-    {
       "id": "agagi",
       "name": "AGAGI — Framework génétique multi-agents & AGI distribué",
       "type": "personal",
@@ -1266,56 +1373,22 @@
       }
     },
     {
-      "id": "derivatives-pricer",
-      "name": "Pricer d'options européennes (Black-Scholes)",
-      "type": "academic",
-      "date": "ECE Paris",
-      "context": "ece",
-      "summary": "Pricing d'options européennes en temps réel (call/put + delta) — la démo interactive de la page d'accueil. Formule fermée de Black-Scholes.",
+      "id": "anthropos",
+      "name": "Anthropos — Career OS & Life Architect",
+      "type": "personal",
+      "date": "2026",
+      "context": "personal",
+      "summary": "Plateforme local-first (FastAPI) de gestion de carrière et de développement personnel : career management, recherche d'emploi, architecture de vie. API-first.",
       "tags": [
-        "quant",
-        "finance",
-        "derivatives",
-        "python"
-      ],
-      "domains": [
-        "quant",
-        "finance"
-      ],
-      "links": {
-        "demo": "demos/#bs"
-      },
-      "snippet": {
-        "lang": "python",
-        "label": "Black-Scholes — prix call/put + delta",
-        "file": "snippets/derivatives-pricer.py"
-      }
-    },
-    {
-      "id": "monte-carlo-gbm",
-      "name": "Simulation Monte-Carlo — Mouvement Brownien Géométrique",
-      "type": "academic",
-      "date": "ECE Paris",
-      "context": "ece",
-      "summary": "Génération de trajectoires GBM pour le pricing d'options par simulation — la 2ᵉ démo interactive de la page d'accueil.",
-      "tags": [
-        "quant",
-        "finance",
         "python",
-        "simulation"
+        "architecture"
       ],
       "domains": [
-        "quant",
-        "data"
+        "dev",
+        "product",
+        "ai"
       ],
-      "links": {
-        "demo": "demos/#mc"
-      },
-      "snippet": {
-        "lang": "python",
-        "label": "Trajectoires GBM vectorisées (NumPy)",
-        "file": "snippets/monte-carlo-gbm.py"
-      }
+      "code_status": "Privé — dépôt non public"
     },
     {
       "id": "sudoku-cnn",
@@ -1332,24 +1405,6 @@
       "domains": [
         "data",
         "ai"
-      ],
-      "code_status": "Code sur demande"
-    },
-    {
-      "id": "vba-index-tool",
-      "name": "Outil VBA d'analyse & visualisation d'indices boursiers",
-      "type": "academic",
-      "date": "ECE Paris",
-      "context": "ece",
-      "summary": "Outil Excel/VBA : récupération automatique de cours, calcul d'indicateurs techniques (moyennes mobiles, RSI, volatilité) et graphiques dynamiques (CAC 40, S&P 500…).",
-      "tags": [
-        "vba",
-        "finance",
-        "data-eng"
-      ],
-      "domains": [
-        "finance",
-        "data"
       ],
       "code_status": "Code sur demande"
     },
@@ -1430,105 +1485,12 @@
       "code_status": "Open-source — lien à ajouter"
     },
     {
-      "id": "tms-bouygues",
-      "name": "Treasury Management System (Bouygues Telecom)",
-      "type": "professional",
-      "date": "2025",
-      "context": "bouygues_2025",
-      "summary": "Conception et déploiement en production d'un TMS (Python/SQL/VBA, ODBC) : ~4h/jour gagnées pour l'équipe trésorerie, prévisions de cash automatisées, pricing d'IRS intégré, pipelines ETL Dataiku/BigQuery.",
-      "tags": [
-        "finance",
-        "treasury",
-        "python",
-        "data-eng"
-      ],
-      "domains": [
-        "finance",
-        "dev",
-        "data"
-      ],
-      "impact": "~4h économisées par jour",
-      "stack": [
-        "Python",
-        "SQL",
-        "VBA",
-        "ODBC",
-        "BigQuery",
-        "Dataiku"
-      ],
-      "code_status": "Propriété Bouygues Telecom"
-    },
-    {
-      "id": "crypto-exploration",
-      "name": "CryptoExploration — recherche quant DeFi (ALTEN)",
-      "type": "professional",
-      "date": "2026",
-      "context": "alten_2026",
-      "summary": "Détection et évaluation des fluctuations d'actifs sur protocoles DeFi émergents : modèles statistiques/ML (HMM, transfert d'entropie, copules, causalité), collecte on-chain automatisée (TVL, APY, Volume), env. reproductible Docker/Azure DevOps.",
-      "tags": [
-        "quant",
-        "defi",
-        "ml",
-        "data-eng"
-      ],
-      "domains": [
-        "quant",
-        "data",
-        "defi",
-        "ai"
-      ],
-      "impact": "Analyse de 10+ protocoles, 3 modèles ML déployés",
-      "stack": [
-        "Python",
-        "Machine Learning",
-        "DeFi",
-        "Data Engineering"
-      ],
-      "code_status": "Propriété ALTEN"
-    },
-    {
-      "id": "ppe-politique-monetaire",
-      "name": "Recherche & fixation de la politique monétaire (PPE)",
-      "type": "academic",
-      "date": "2023",
-      "context": "ece",
-      "summary": "Projet de recherche (PPE) sur la conduite et la fixation de la politique monétaire.",
-      "tags": [
-        "finance",
-        "python"
-      ],
-      "domains": [
-        "finance",
-        "research"
-      ],
-      "links": {
-        "github": "https://github.com/RoJLD/PPE_Recherche_et_fixation_mon-taire"
-      },
-      "cv": {
-        "group": "academic",
-        "start": "2023-09",
-        "end": "2024-02",
-        "title": {
-          "fr": "Projet de mi-études : Objectifs monétaires des banques centrales (ECE)",
-          "en": "Mid-Studies Project: Central-Bank Monetary Objectives (ECE)"
-        },
-        "bullets": {
-          "fr": [
-            "Problématique : comment fixer les objectifs monétaires des banques centrales pour vaincre l'inflation sans étouffer la croissance ni débrider la prise de risque du secteur privé."
-          ],
-          "en": [
-            "Research question: how to set central banks' monetary objectives to curb inflation without stifling growth or unleashing private-sector risk-taking."
-          ]
-        }
-      }
-    },
-    {
       "id": "portfolio-site",
-      "name": "robin-denis.com — site portfolio & pipeline candidature",
+      "name": "robin-denis.com — site portfolio",
       "type": "personal",
       "date": "2026",
       "context": "personal",
-      "summary": "Site portfolio bilingue + interface admin locale (FastAPI) + bot de candidature automatisé.",
+      "summary": "Site portfolio bilingue, généré depuis un seul fichier de données, avec une interface d'administration locale (FastAPI).",
       "tags": [
         "python",
         "open-source",
@@ -1538,7 +1500,7 @@
         "dev",
         "product"
       ],
-      "impact": "100% statique, GitHub Pages, système admin complet",
+      "impact": "100% statique, GitHub Pages",
       "stack": [
         "HTML",
         "CSS",
@@ -1603,29 +1565,6 @@
   ],
   "recommendations": [
     {
-      "id": "student_pop",
-      "author": "Ouriel Darmon",
-      "role": {
-        "fr": "Président-Directeur Général, Student Pop",
-        "en": "CEO, Student Pop"
-      },
-      "initials": "OD",
-      "text": {
-        "fr": "Robin figure parmi les 2% des meilleurs profils de notre communauté de 40 000 étudiants. Son engagement, ses résultats et son professionnalisme en font un candidat d'exception. Il a démontré un dynamisme remarquable et une bonne autonomie, avec des retours positifs sur sa présentation et son adaptabilité.",
-        "en": "Robin ranks among the top 2% of our 40,000-student community. His commitment, results, and professionalism make him an exceptional candidate. He demonstrated remarkable drive and autonomy, with positive feedback on his presentation and adaptability."
-      },
-      "date": "2025",
-      "docs": [
-        {
-          "path": "recommandations/Lettre de recommandation Robin DENIS Student Pop.pdf",
-          "label": {
-            "fr": "📄 Voir la lettre",
-            "en": "📄 View letter"
-          }
-        }
-      ]
-    },
-    {
       "id": "manco_paris",
       "author": "André MAYENS",
       "role": {
@@ -1634,8 +1573,8 @@
       },
       "initials": "AM",
       "text": {
-        "fr": "Sa vision analytique et sa capacité à travailler en autonomie comme en équipe font de lui un excellent candidat. Il allie des compétences techniques solides (VBA, SQL, Access) à une bonne compréhension des enjeux métiers. Robin s'est très vite imposé comme un collaborateur sérieux, curieux et extrêmement impliqué.",
-        "en": "His analytical vision and ability to work independently or as a team make him an excellent candidate. He combines strong technical skills (VBA, SQL, Access) with a solid understanding of business challenges. Robin quickly established himself as a serious, curious and highly dedicated team member."
+        "fr": "Il a mené plusieurs projets d'optimisation de bout en bout, avec une forte autonomie et une capacité à livrer rapidement des résultats concrets.",
+        "en": "He led several optimisation projects from start to finish, with strong autonomy and an ability to deliver concrete results quickly."
       },
       "date": "2025",
       "docs": [
@@ -1654,88 +1593,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "student_pop",
+      "author": "Ouriel Darmon",
+      "role": {
+        "fr": "Président-Directeur Général, Student Pop",
+        "en": "CEO, Student Pop"
+      },
+      "initials": "OD",
+      "text": {
+        "fr": "Robin figure parmi les 2% des meilleurs profils. Son engagement, ses résultats et son professionnalisme en font un candidat d'exception.",
+        "en": "Robin ranks among the top 2% of profiles. His commitment, his results and his professionalism make him an exceptional candidate."
+      },
+      "date": "2026",
+      "docs": [
+        {
+          "path": "recommandations/Lettre de recommandation Robin DENIS Student Pop.pdf",
+          "label": {
+            "fr": "📄 Voir la lettre",
+            "en": "📄 View letter"
+          }
+        }
+      ]
     }
   ],
-  "ikigai": {
-    "passion": [
-      "marchés financiers",
-      "systèmes complexes",
-      "DeFi",
-      "modélisation quantitative",
-      "automatisation"
-    ],
-    "world_needs": [
-      "risk management",
-      "transparence DeFi",
-      "outils financiers accessibles",
-      "analyse de données"
-    ],
-    "good_at": [
-      "modélisation",
-      "développement Python",
-      "analyse de données",
-      "compréhension finance + tech"
-    ],
-    "paid_for": [
-      "quant finance",
-      "data engineering",
-      "risk management",
-      "développement outils financiers"
-    ],
-    "sweet_spot": "Quant Researcher / Structuration avec composante data et DeFi"
-  },
-  "lifestyle": {
-    "remote_preference": 0.7,
-    "travel_willingness": 0.5,
-    "team_size_preference": "small_to_medium",
-    "company_type_preference": [
-      "hedge_fund",
-      "prop_shop",
-      "fintech",
-      "startup",
-      "banque_IBD"
-    ],
-    "values": {
-      "intellectual_challenge": 1.0,
-      "autonomy": 0.9,
-      "impact": 0.8,
-      "compensation": 0.75,
-      "prestige": 0.6,
-      "work_life_balance": 0.7,
-      "learning": 0.95
-    },
-    "freedom_number_eur_month": null,
-    "deal_framework": {
-      "eliminate": [],
-      "automate": [
-        "reporting manuel",
-        "collecte de données répétitive",
-        "envoi emails candidature"
-      ],
-      "liberate": []
-    }
-  },
-  "career_goals": {
-    "short_term": {
-      "horizon": "2026-2028",
-      "target": "Poste Quant / Structuration en finance de marché ou hedge fund",
-      "optionality_score": 0.85
-    },
-    "mid_term": {
-      "horizon": "2028-2031",
-      "target": "Senior Quant Researcher ou lancement side business SaaS finance",
-      "optionality_score": 0.75
-    },
-    "long_term": {
-      "horizon": "2031+",
-      "target": "Head of Quant Research ou fondateur fintech",
-      "optionality_score": 0.6
-    }
-  },
   "meta": {
     "schema_version": "1.1.0",
     "public": true,
-    "note": "Ce fichier est la source de vérité machine-readable du profil. Les champs lifestyle.freedom_number et finances personnelles sont dans profile_private.json (non commité)."
+    "note": "Ce fichier est la source de vérité machine-readable du profil. Ce qui est personnel n'y entre pas."
   },
   "interests": [
     {
@@ -1917,7 +1803,10 @@
           "fr": "Langages",
           "en": "Programming"
         },
-        "items": "Python, C++, C, C#, Rust, Java, VBA, SQL, Go, JavaScript, HTML, CSS"
+        "items": {
+          "fr": "En stage : Python, SQL, VBA | À l'école : C, C++, Java",
+          "en": "In internships: Python, SQL, VBA | At school: C, C++, Java"
+        }
       },
       {
         "label": {

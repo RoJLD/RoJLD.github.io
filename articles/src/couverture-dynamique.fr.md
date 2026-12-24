@@ -4,9 +4,9 @@ tldr: la couverture dynamique en delta-hedging fonctionne bien en théorie, mais
 
 ## Introduction
 
-Dans le cadre de mon projet de fin d'études à l'ECE Paris, réalisé en collaboration avec EY, j'ai travaillé sur la **modélisation et le pilotage de stratégies de couverture dynamique** appliquées aux portefeuilles d'assurance et bancaires.
+Dans le cadre de mon projet de fin d'études à l'ECE Paris, réalisé en partenariat avec EY, j'ai travaillé sur la **modélisation et le pilotage de stratégies de couverture dynamique** appliquées aux portefeuilles d'assurance et bancaires.
 
-L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, modèles à volatilité locale) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.
+L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, Heston) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.
 
 ## Le cadre théorique
 
@@ -25,21 +25,21 @@ En théorie, avec un rebalancement continu et sans coûts de transaction, le P&L
 - **Pas de coûts de transaction** (significatifs sur les marchés réels)
 - **Liquidité parfaite** (pas toujours disponible)
 
-## Résultats expérimentaux
+## Trois effets à connaître
 
-Nous avons simulé plusieurs stratégies de rebalancement (quotidien, hebdomadaire, basé sur un seuil de delta) sur des données historiques et synthétiques. Voici les principales observations :
+Les chiffres du premier point viennent d'une simulation faite pour cet article, volontairement simple : la vente d'un call à trois mois, à la monnaie, dans le monde de Black-Scholes (volatilité constante de 20%, taux nul, 200 000 trajectoires). L'erreur de hedging est l'écart-type du résultat final. Ce ne sont pas des résultats du projet, ni des données de marché.
 
 ### 1. L'impact de la fréquence de rebalancement
 
-Un rebalancement quotidien réduit l'erreur de hedging d'environ **60%** par rapport à un rebalancement hebdomadaire, mais augmente les coûts de transaction de **400%**. Le sweet spot dépend fortement du profil de volatilité et du spread bid-ask.
+Dans cette simulation, passer d'un rebalancement hebdomadaire à un rebalancement quotidien réduit l'erreur de hedging d'environ **53%** et augmente les montants échangés d'environ **125%**. C'est la règle de la racine carrée : cinq fois plus d'ajustements, une erreur divisée par √5 environ, des montants multipliés par √5 environ. Le bon rythme dépend donc du spread bid-ask et de la volatilité.
 
 ### 2. Volatilité stochastique vs implicite
 
-Utiliser la volatilité implicite pour calculer le delta plutôt que la volatilité historique réduit significativement le tracking error. Cependant, dans les périodes de stress de marché, aucune approche ne performe bien, d'où l'intérêt des modèles à volatilité stochastique (Heston, SABR).
+Le delta dépend de la volatilité que l'on y met, implicite ou historique, et ce choix change l'erreur de couverture. Quand la volatilité bouge, un modèle à volatilité constante couvre mal, d'où l'intérêt des modèles à volatilité stochastique comme Heston.
 
 ### 3. Approche par seuil de delta
 
-Le rebalancement « intelligent » (basé sur un seuil de variation du delta plutôt qu'une fréquence fixe) offre le meilleur compromis coût/efficacité. Nous avons trouvé qu'un seuil de **Δ ± 0.05** était optimal dans nos simulations.
+Une autre règle consiste à ne rebalancer que lorsque le delta s'est assez éloigné de sa cible, plutôt qu'à fréquence fixe. Le seuil se choisit selon les coûts ; celui de l'exemple, 0.05, n'est qu'une illustration.
 
 ```
 # Exemple simplifié de rebalancement par seuil

@@ -1010,3 +1010,18 @@ def test_le_focus_ramene_le_jalon_entier_dans_la_frise():
     assert ":focus-visible" in iife, (
         "écouteur `focusin` sans garde `:focus-visible` — il se déclenche au mousedown "
         "et le clic souris n'ouvre plus la modale")
+
+
+# ── Nature du contrat (2026-12-25) ────────────────────────────────────────────
+def test_un_stage_est_annonce_comme_tel_dans_les_deux_langues():
+    exp = {"type": "stage", "start": "2024-06", "end": "2024-11"}
+    assert bs._per(exp, "fr") == "Stage · Juin – Novembre 2024"
+    assert bs._per(exp, "en") == "Internship · June – November 2024"
+    assert bs._per({**exp, "type": "cdi"}, "fr") == "Juin – Novembre 2024"
+
+
+def test_les_outils_ne_citent_plus_les_blocs_personnels():
+    racine = TOOLS.parent
+    for page in ("match.html", "radar.html", "index.html"):
+        texte = (racine / page).read_text(encoding="utf-8")
+        assert not re.search(r"hidden_edge|career_goals|ikigai|Hidden Edge|market_premium", texte), page

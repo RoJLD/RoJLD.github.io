@@ -340,7 +340,7 @@ def real_profile():
 GOLDMAN = "J'ai dirigé une équipe de cinquante personnes chez Goldman Sachs pendant huit ans."
 
 #: Sections du profil de PRODUCTION qui résolvent mais ne sont dans aucun index.
-UNSHOWN_BUT_RESOLVING = ["identity", "meta", "lifestyle", "career_goals.short_term"]
+UNSHOWN_BUT_RESOLVING = ["identity", "meta", "projects_meta", "project_tag_labels"]
 
 
 @pytest.mark.parametrize("path", UNSHOWN_BUT_RESOLVING)

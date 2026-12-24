@@ -87,13 +87,6 @@
     .cat-eng{background:rgba(56,189,248,.12);color:#38bdf8}
     .gap-tag{display:inline-flex;align-items:center;padding:4px 9px;border-radius:5px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:var(--red);font-size:11px;margin:3px}
     .gap-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
-    .combo{padding:14px;border-radius:8px;border:1px solid;margin-bottom:8px}
-    .combo:last-child{margin-bottom:0}
-    .combo-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-    .combo-skills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
-    .combo-skill{font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,0.06)}
-    .combo-narrative{font-size:12px;color:var(--muted);line-height:1.5}
-    .combo-premium{font-size:18px;font-weight:700;flex-shrink:0}
     .very_rare{background:rgba(244,114,182,0.1);border-color:rgba(244,114,182,.3);color:var(--pink)}
     .rare{background:rgba(129,140,248,0.1);border-color:rgba(129,140,248,.3);color:var(--accent)}
     .uncommon{background:rgba(250,204,21,0.08);border-color:rgba(250,204,21,.25);color:var(--yellow)}
@@ -202,11 +195,6 @@
       <div class="card-title" id="bigrams-title">Termes bi-grams fréquents</div>
       <div id="bigrams-list" style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px"></div>
       <p class="gap-note" style="margin-top:10px">Expressions bi-grams apparaissant ≥ 2× dans la fiche : indicateurs de focus du recruteur.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Hidden Edge activés <span class="card-badge" id="combo-badge">0 / 3</span></div>
-      <div id="combo-list"></div>
     </div>
 
     <div class="card">
@@ -488,20 +476,14 @@ function analyzeJD(jdRaw, profile) {
   // Gap terms: in JD but not covered by our skills
   const gaps = GAP_TERMS.filter(g => jd.includes(g.term.toLowerCase()));
 
-  // Activated Hidden Edge combos
-  const matchedNames = new Set(matched.map(s => s.name));
-  const activatedCombos = profile.hidden_edge.combos.filter(c =>
-    c.skills.every(sn => matchedNames.has(sn))
-  );
-
   const seniority = detectSignal(jd, SENIORITY);
   const tone      = detectSignal(jd, TONE);
-  const recs      = buildRecs(score, matched, gaps, activatedCombos, seniority, tone);
+  const recs      = buildRecs(score, matched, gaps, seniority, tone);
 
-  return {score, matched, unmatched, gaps, activatedCombos, seniority, tone, recs, totalW, matchedW};
+  return {score, matched, unmatched, gaps, seniority, tone, recs, totalW, matchedW};
 }
 
-function buildRecs(score, matched, gaps, combos, seniority, tone) {
+function buildRecs(score, matched, gaps, seniority, tone) {
   const recs = [];
 
   const top3 = [...matched].sort((a,b) => b.weight - a.weight).slice(0,3);
@@ -509,14 +491,6 @@ function buildRecs(score, matched, gaps, combos, seniority, tone) {
     recs.push({
       title: 'Mettez en avant : ' + top3.map(s => s.name).join(', '),
       body: 'Ces skills apparaissent dans la fiche ET sont vos points forts. Placez-les dans le résumé de profil et l\'objet email.'
-    });
-  }
-
-  if (combos.length > 0) {
-    const c = combos[0];
-    recs.push({
-      title: 'Argument différenciant : combo "' + c.id.replace(/_/g,' ') + '"',
-      body: 'Ce poste active un Hidden Edge (+' + c.market_premium_pct + '% prime marché). Mentionnez : "' + c.narrative + '"'
     });
   }
 
@@ -623,13 +597,12 @@ function renderResults(res) {
   toneEl.textContent        = res.tone ? res.tone.label : 'Non identifié';
   toneDot.style.background  = res.tone ? res.tone.color : 'var(--muted)';
 
-  // Stats mini (3 cards)
+  // Stats mini (2 cards)
   const statsEl = document.getElementById('stats-mini');
   clearEl(statsEl);
   for (const s of [
     {val: res.matched.length,          lbl:'Skills matchés'},
-    {val: res.gaps.length,             lbl:'Termes manquants'},
-    {val: res.activatedCombos.length,  lbl:'Edge activés'}
+    {val: res.gaps.length,             lbl:'Termes manquants'}
   ]) {
     statsEl.appendChild(el('div',{className:'stat-mini'},[
       el('div',{className:'stat-mini-val',textContent:String(s.val)}),
@@ -677,34 +650,6 @@ function renderResults(res) {
     gapList.appendChild(wrap);
     gapList.appendChild(el('p',{className:'gap-note',
       textContent:'Ces termes apparaissent dans la fiche mais ne correspondent à aucun skill de votre profil actuel.'}));
-  }
-
-  // Hidden Edge combos
-  const totalCombos = profileData && profileData.hidden_edge ? profileData.hidden_edge.combos.length : 3;
-  document.getElementById('combo-badge').textContent = res.activatedCombos.length + ' / ' + totalCombos;
-  const comboList = document.getElementById('combo-list');
-  clearEl(comboList);
-
-  if (res.activatedCombos.length === 0) {
-    comboList.appendChild(el('div',{className:'empty-note',
-      textContent:'Aucun combo rare entièrement activé. Les fiches Quant Researcher / DeFi activent le combo quant_defi (+20 %).'}));
-  } else {
-    for (const c of res.activatedCombos) {
-      const combo = el('div',{className:'combo '+c.rarity});
-      const header = el('div',{className:'combo-header'});
-      const left   = el('div');
-      const name   = c.id.replace(/_/g,' ').replace(/\b\w/g,x => x.toUpperCase());
-      left.appendChild(el('div',{style:'font-size:12px;font-weight:600;margin-bottom:4px',textContent:name}));
-      const pills = el('div',{className:'combo-skills'});
-      for (const sn of c.skills)
-        pills.appendChild(el('span',{className:'combo-skill',textContent:sn}));
-      left.appendChild(pills);
-      header.appendChild(left);
-      header.appendChild(el('div',{className:'combo-premium',textContent:'+'+c.market_premium_pct+'%'}));
-      combo.appendChild(header);
-      combo.appendChild(el('div',{className:'combo-narrative',textContent:c.narrative}));
-      comboList.appendChild(combo);
-    }
   }
 
   // Recommendations

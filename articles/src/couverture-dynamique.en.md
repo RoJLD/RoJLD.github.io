@@ -4,9 +4,9 @@ tldr: delta hedging works well in theory, but transaction costs, stochastic vola
 
 ## Introduction
 
-As part of my final-year project at ECE Paris, carried out in collaboration with EY, I worked on the **modelling and steering of dynamic hedging strategies** applied to insurance and banking portfolios.
+As part of my final-year project at ECE Paris, carried out in partnership with EY, I worked on the **modelling and steering of dynamic hedging strategies** applied to insurance and banking portfolios.
 
-The goal: compare theoretical hedging models (Black-Scholes, local volatility models) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.
+The goal: compare theoretical hedging models (Black-Scholes, Heston) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.
 
 ## The theoretical framework
 
@@ -25,21 +25,21 @@ In theory, with continuous rebalancing and no transaction costs, the P&L of the 
 - **No transaction costs** (significant on real markets)
 - **Perfect liquidity** (not always available)
 
-## Experimental results
+## Three effects worth knowing
 
-We simulated several rebalancing strategies (daily, weekly, delta-threshold based) on both historical and synthetic data. The main observations:
+The figures in the first point come from a simulation made for this article, deliberately simple: selling a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, zero rate, 200,000 paths). Hedging error is the standard deviation of the final result. They are neither results of the project nor market data.
 
 ### 1. The impact of rebalancing frequency
 
-Daily rebalancing cuts hedging error by roughly **60%** compared with weekly rebalancing, but raises transaction costs by **400%**. The sweet spot depends heavily on the volatility profile and the bid-ask spread.
+In this simulation, moving from weekly to daily rebalancing cuts hedging error by about **53%** and raises the amounts traded by about **125%**. This is the square-root rule: five times as many adjustments, an error divided by roughly √5, amounts multiplied by roughly √5. The right pace therefore depends on the bid-ask spread and on volatility.
 
 ### 2. Stochastic vs implied volatility
 
-Using implied rather than historical volatility to compute the delta significantly reduces tracking error. During periods of market stress, however, no approach performs well — hence the interest in stochastic volatility models (Heston, SABR).
+The delta depends on the volatility fed into it, implied or historical, and that choice changes the hedging error. When volatility moves, a constant-volatility model hedges poorly — hence the interest in stochastic volatility models such as Heston.
 
 ### 3. The delta-threshold approach
 
-"Smart" rebalancing — triggered by a threshold on delta variation rather than a fixed frequency — offers the best cost/efficiency trade-off. We found a threshold of **Δ ± 0.05** to be optimal in our simulations.
+Another rule is to rebalance only once the delta has moved far enough from its target, rather than at a fixed frequency. The threshold is chosen according to costs; the one in the example, 0.05, is only an illustration.
 
 ```
 # Simplified threshold-based rebalancing

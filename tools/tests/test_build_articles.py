@@ -9,6 +9,9 @@ littéral des blocs de données (formules, code).
 Exception assumée : le temps de lecture. L'original annonçait « 8 min » pour 509
 mots — une valeur fabriquée qu'aucune source ne contredisait. La génération la
 corrige, donc un test qui exigerait l'identité défendrait l'erreur.
+
+Seconde exception, le 2026-12-25 : les résultats chiffrés (60 %, 400 %, seuil « optimal »)
+que rien ne permettait de refaire. `CORRIGEES` les nomme : elles ne doivent pas revenir.
 """
 from __future__ import annotations
 
@@ -73,8 +76,25 @@ def generated() -> str:
 
 # ── Non-régression de la migration ────────────────────────────────────────────
 
+#: Débuts des phrases de l'original corrigées le 2026-12-25, tenues absentes.
+CORRIGEES = (
+    "Nous avons simulé plusieurs stratégies",
+    "Un rebalancement quotidien réduit l'erreur",
+    "Le sweet spot dépend",
+    "Utiliser la volatilité implicite",
+    "Cependant, dans les périodes de stress",
+    "Le rebalancement « intelligent »",
+    "Nous avons trouvé qu'un seuil",
+    "modèles à volatilité locale",
+)
+
+
 def test_titres_identiques(generated, legacy):
-    assert _headings(_body(generated)) == _headings(_body(legacy))
+    """À un titre près : les « Résultats expérimentaux » n'en étaient pas."""
+    attendus = [t if "Résultats expérimentaux" not in str(t) else None for t in _headings(_body(legacy))]
+    obtenus = _headings(_body(generated))
+    assert len(obtenus) == len(attendus) and attendus.count(None) == 1
+    assert [t for t, a in zip(obtenus, attendus) if a is not None] == [a for a in attendus if a is not None]
 
 
 def test_formules_identiques(generated, legacy):
@@ -98,7 +118,16 @@ def test_texte_integralement_preserve(generated, legacy):
     legacy_text, gen_text = _text(_body(legacy)), _text(_body(generated))
     manquantes = [p.strip() for p in re.split(r"(?<=[.!?]) ", legacy_text)
                   if len(p.strip()) > 40 and p.strip() not in gen_text]
-    assert manquantes == [], f"phrases perdues : {manquantes[:3]}"
+    perdues = [p for p in manquantes if not any(c in p for c in CORRIGEES)
+               and "en collaboration avec EY" not in p]
+    assert perdues == [], f"phrases perdues : {perdues[:3]}"
+
+
+def test_les_chiffres_corriges_ne_reviennent_pas(generated, legacy):
+    texte = _text(_body(generated))
+    assert all(c in _text(_body(legacy)) for c in CORRIGEES), "une exception ne vise plus rien"
+    assert [c for c in CORRIGEES if c in texte] == []
+    assert "400%" not in texte and "400 %" not in texte
 
 
 def test_temps_de_lecture_corrige(generated, legacy):

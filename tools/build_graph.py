@@ -415,7 +415,10 @@ def _load_topology(profile):
     if cv not in sys.path:
         sys.path.insert(0, cv)
     import profile_pipeline  # livré SP6, sous tools/cv/
-    return profile_pipeline.build_profile_graph(profile)
+    # L'ordre de `projects` est de la présentation (celui des cartes de /projects/) : il ne doit
+    # pas redessiner le graphe, dont chaque nœud part d'une place donnée par son rang.
+    projets = sorted(profile.get("projects", []), key=lambda p: (str(p.get("type")), str(p.get("id"))))
+    return profile_pipeline.build_profile_graph({**profile, "projects": projets})
 
 
 def _pair(v, fallback):

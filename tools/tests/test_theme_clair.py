@@ -155,7 +155,7 @@ def test_aucune_section_de_la_nav_n_est_hors_du_champ_du_theme():
     # maquettes non suivies d'un poste). Laissés à 8 et 14, ils ne rougissaient
     # plus à la première amputation.
     assert len(PAGES_A_PALETTE) >= 9, PAGES_A_PALETTE
-    assert len(corpus_publie.pages_publiees()) >= 15, corpus_publie.pages_publiees()
+    assert len(corpus_publie.pages_publiees()) >= 13, corpus_publie.pages_publiees()
 
 
 def _palette(html: str, theme: str) -> set[str] | None:

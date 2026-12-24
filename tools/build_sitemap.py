@@ -51,7 +51,8 @@ HORS_SITE = ("tools/", ".github/")
 #     directive qui rend l'écart obligatoire et non facultatif : la garde
 #     `test_aucune_page_qui_refuse_l_indexation_n_est_declaree_au_sitemap` rougit
 #     si une page `noindex` entre dans le sitemap ;
-#   * les quatre outils autonomes (`analyzer`, `match`, `radar`, `simulator`).
+#   * les outils autonomes `match` et `radar` (`analyzer` et `simulator` ont quitté
+#     le site le 2026-12-25).
 #     Chacun porte `<meta name="robots" content="noindex">` depuis le commit qui
 #     l'a créé (analyzer 16fc446 le 2026-03-27, match c305360 et simulator
 #     0b8260a le 2026-03-28, radar 9e969ad le 2026-04-01), et le sitemap de #39
@@ -69,12 +70,10 @@ HORS_SITE = ("tools/", ".github/")
 # `…_ou_exclue_consciemment`.)
 PAS_DES_PAGES_D_ATTERRISSAGE = (
     "404.html",
-    "analyzer.html",
     "demos/widgets/bs.html",
     "demos/widgets/mc.html",
     "match.html",
     "radar.html",
-    "simulator.html",
 )
 
 

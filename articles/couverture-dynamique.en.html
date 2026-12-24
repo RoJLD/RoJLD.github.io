@@ -79,8 +79,8 @@
     </div>
 
 <h2>Introduction</h2>
-<p>As part of my final-year project at ECE Paris, carried out in collaboration with EY, I worked on the <strong>modelling and steering of dynamic hedging strategies</strong> applied to insurance and banking portfolios.</p>
-<p>The goal: compare theoretical hedging models (Black-Scholes, local volatility models) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.</p>
+<p>As part of my final-year project at ECE Paris, carried out in partnership with EY, I worked on the <strong>modelling and steering of dynamic hedging strategies</strong> applied to insurance and banking portfolios.</p>
+<p>The goal: compare theoretical hedging models (Black-Scholes, Heston) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.</p>
 <h2>The theoretical framework</h2>
 <p>Delta hedging rests on a simple idea: at every instant, you adjust the quantity of the underlying asset held so as to neutralise the portfolio's sensitivity to price movements.</p>
 <div class="formula">Δ = ∂V/∂S = N(d₁)   where   d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T)</div>
@@ -92,14 +92,14 @@
 <li><strong>No transaction costs</strong> (significant on real markets)</li>
 <li><strong>Perfect liquidity</strong> (not always available)</li>
 </ul>
-<h2>Experimental results</h2>
-<p>We simulated several rebalancing strategies (daily, weekly, delta-threshold based) on both historical and synthetic data. The main observations:</p>
+<h2>Three effects worth knowing</h2>
+<p>The figures in the first point come from a simulation made for this article, deliberately simple: selling a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, zero rate, 200,000 paths). Hedging error is the standard deviation of the final result. They are neither results of the project nor market data.</p>
 <h3>1. The impact of rebalancing frequency</h3>
-<p>Daily rebalancing cuts hedging error by roughly <strong>60%</strong> compared with weekly rebalancing, but raises transaction costs by <strong>400%</strong>. The sweet spot depends heavily on the volatility profile and the bid-ask spread.</p>
+<p>In this simulation, moving from weekly to daily rebalancing cuts hedging error by about <strong>53%</strong> and raises the amounts traded by about <strong>125%</strong>. This is the square-root rule: five times as many adjustments, an error divided by roughly √5, amounts multiplied by roughly √5. The right pace therefore depends on the bid-ask spread and on volatility.</p>
 <h3>2. Stochastic vs implied volatility</h3>
-<p>Using implied rather than historical volatility to compute the delta significantly reduces tracking error. During periods of market stress, however, no approach performs well — hence the interest in stochastic volatility models (Heston, SABR).</p>
+<p>The delta depends on the volatility fed into it, implied or historical, and that choice changes the hedging error. When volatility moves, a constant-volatility model hedges poorly — hence the interest in stochastic volatility models such as Heston.</p>
 <h3>3. The delta-threshold approach</h3>
-<p>"Smart" rebalancing — triggered by a threshold on delta variation rather than a fixed frequency — offers the best cost/efficiency trade-off. We found a threshold of <strong>Δ ± 0.05</strong> to be optimal in our simulations.</p>
+<p>Another rule is to rebalance only once the delta has moved far enough from its target, rather than at a fixed frequency. The threshold is chosen according to costs; the one in the example, 0.05, is only an illustration.</p>
 <pre><code># Simplified threshold-based rebalancing
 def should_rebalance(current_delta, target_delta, threshold=0.05):
     return abs(current_delta - target_delta) &gt; threshold

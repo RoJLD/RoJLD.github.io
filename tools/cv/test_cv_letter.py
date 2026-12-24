@@ -515,7 +515,9 @@ def test_end_to_end_on_the_real_profile(real_profile):
     for private in ("freedom_number_eur_month", "deal_framework", "optionality_score",
                     "company_type_preference"):
         assert private not in seen["p"], f"champ privé transmis au rédacteur : {private}"
-    assert str(real_profile["career_goals"]["short_term"]["target"]) not in seen["p"]
+    # Ces notes personnelles ont quitté le profil public le 2026-12-25.
+    for bloc in ("ikigai", "lifestyle", "career_goals", "hidden_edge"):
+        assert bloc not in real_profile, f"bloc personnel de retour dans le profil public : {bloc}"
 
     doc = cv_letter.build_letter_document(real_profile, facts, jc, body, "fr",
                                           today="2026-07-28")
