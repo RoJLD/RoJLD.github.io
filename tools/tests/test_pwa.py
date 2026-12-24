@@ -161,15 +161,23 @@ const ORIGINE = 'https://robin-denis.com';
 const ecouteurs = {}, stock = new Map([['robin-denis-site-ancienne', new Map()], ['academy-v1', new Map()]]);
 let reseau = 'ok';
 const appels = [];
-class Rep { constructor(corps, status) { this.corps = corps; this.status = status; } clone() { return new Rep(this.corps, this.status); } }
+class Rep {
+  constructor(corps, status, date) { this.corps = corps; this.status = status; this.date = date; this.headers = { get: (n) => n === 'last-modified' ? date : null }; }
+  clone() { return new Rep(this.corps, this.status, this.date); }
+}
 class Req { constructor(url, o) { this.url = new URL(url, ORIGINE).href; this.method = (o && o.method) || 'GET'; this.cache = o && o.cache; } }
+// Cloudflare garde .pdf, .js, .jpg et .png environ dix minutes, à l'adresse exacte : juste après
+// une publication il y rend le fichier d'avant, sauf à une adresse qu'il n'a jamais vue.
+const DATES = { ancien: 'Thu, 24 Dec 2026 08:00:00 GMT', ok: 'Thu, 24 Dec 2026 15:00:00 GMT', neuf: 'Thu, 24 Dec 2026 15:00:02 GMT', sansdate: null };
 async function fetch(req, o) {
+  if (typeof req === 'string') req = new Req(req, o);
   appels.push({ url: req.url, cache: (o && o.cache) || req.cache });
   if (reseau === 'coupe') throw new TypeError('Failed to fetch');
-  return new Rep(reseau + ' ' + new URL(req.url).pathname, reseau === 'panne' ? 503 : 200);
+  const u = new URL(req.url), version = /\.(pdf|js|jpg|png)$/.test(u.pathname) && !u.search ? 'ancien' : reseau;
+  return new Rep(version + ' ' + u.pathname, reseau === 'panne' ? 503 : 200, DATES[version]);
 }
 const ouvrir = (nom) => { if (!stock.has(nom)) stock.set(nom, new Map()); const m = stock.get(nom); return {
-  put: async (k, r) => { m.set(k, r); },
+  put: async (k, r) => { m.set(k, r); }, match: async (k) => m.get(k),
   addAll: async (rs) => { for (const r of rs) m.set(new URL(r.url).pathname, await fetch(r)); } }; };
 const caches = { open: async (n) => ouvrir(n), keys: async () => [...stock.keys()], delete: async (n) => stock.delete(n),
   match: async (k, o) => stock.has(o.cacheName) ? stock.get(o.cacheName).get(k) : undefined };
@@ -190,12 +198,17 @@ const visite = (url, method) => emettre('fetch', { request: new Req(url, { metho
   await emettre('install'); s.precache = appels.splice(0);
   await emettre('activate'); s.caches = [...stock.keys()];
   reseau = 'neuf'; s.enligne = await visite('/profile.json'); s.revalide = appels.splice(0);
+  s.pdfEnLigne = await visite('/cv/prefab/full_fr.pdf');
+  reseau = 'sansdate'; await visite('/highlights/');
   reseau = 'panne'; s.panne = await visite('/profile.json');
   reseau = 'coupe'; s.horsligne = await visite('/profile.json?x=1'); s.pdf = await visite('/cv/prefab/full_fr.pdf');
+  s.script = await visite('/assets/js/cv-render.js'); s.sansdate = await visite('/highlights/');
   s.ignores = {};
   for (const [u, m] of [['/academy/', 'GET'], ['/match.html', 'GET'], ['/nexiste', 'GET'], ['/__cockpit/publication', 'GET'],
                         ['https://plausible.io/profile.json', 'GET'], ['/profile.json', 'POST']])
     s.ignores[m + ' ' + u] = await visite(u, m);
+  reseau = 'panne'; s.installEnPanne = await emettre('install').then(() => 'installé', () => 'refusée');
+  reseau = 'coupe'; s.apresPanne = await visite('/cv/prefab/full_fr.pdf');
   console.log(JSON.stringify(s));
 })();
 """
@@ -212,10 +225,29 @@ def sw_execute(tmp_path_factory):
     return json.loads(cp.stdout)
 
 
-def test_l_installation_copie_tout_et_revalide(sw_execute):
+def test_l_installation_demande_tout_a_l_adresse_de_cette_publication(sw_execute):
     pre = sw_execute["precache"]
-    assert sorted(a["url"].removeprefix("https://robin-denis.com") for a in pre) == build_pwa.chemins()
+    version = build_pwa.empreinte((SITE / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert sorted(a["url"].removeprefix("https://robin-denis.com") for a in pre) \
+        == [f"{c}?v={version}" for c in build_pwa.chemins()]
     assert {a["cache"] for a in pre} == {"no-cache"}
+
+
+def test_le_cache_de_cloudflare_ne_met_pas_un_ancien_cv_hors_ligne(sw_execute):
+    """Hors ligne, l'adresse SANS empreinte rend le fichier de cette publication : ni l'installation
+    ni une ouverture en ligne juste après (Cloudflare rend encore l'ancien) n'y mettent l'ancien."""
+    assert sw_execute["pdfEnLigne"]["corps"] == "ancien /cv/prefab/full_fr.pdf"   # contre-vacuité
+    assert sw_execute["pdf"] == {"corps": "ok /cv/prefab/full_fr.pdf", "status": 200}
+    assert sw_execute["script"] == {"corps": "ok /assets/js/cv-render.js", "status": 200}
+
+
+def test_une_reponse_sans_date_est_gardee(sw_execute):
+    assert sw_execute["sansdate"]["corps"] == "sansdate /highlights/"
+
+
+def test_une_installation_incomplete_est_refusee_et_n_abime_rien(sw_execute):
+    assert sw_execute["installEnPanne"] == "refusée"
+    assert sw_execute["apresPanne"]["corps"] == "ok /cv/prefab/full_fr.pdf"
 
 
 def test_l_activation_jette_nos_anciennes_copies_et_laisse_celles_de_l_academy(sw_execute):
@@ -232,7 +264,6 @@ def test_hors_ligne_la_derniere_version_vue_est_servie(sw_execute):
     """La version « neuf » vue en ligne remplace celle de l'installation ; une panne 503 n'y entre pas."""
     assert sw_execute["panne"]["status"] == 503
     assert sw_execute["horsligne"] == {"corps": "neuf /profile.json", "status": 200}
-    assert sw_execute["pdf"] == {"corps": "ok /cv/prefab/full_fr.pdf", "status": 200}
 
 
 def test_toute_autre_requete_echappe_au_service_worker(sw_execute):
@@ -271,6 +302,7 @@ def test_l_accueil_et_le_profil_s_ouvrent_sans_reseau():
                 == (SITE / "cv/prefab/full_fr.pdf").stat().st_size
             page.goto(base + "/highlights/", wait_until="load")
             assert "Robin" in page.title()
+            assert page.evaluate("location.href") == base + "/highlights/"   # sans l'empreinte de l'installation
             assert page.evaluate("fetch('/match.html').then(() => 'servi', () => 'absent')") == "absent"
             b.close()
     finally:

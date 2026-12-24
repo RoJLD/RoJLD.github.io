@@ -14,7 +14,10 @@ CE QUE LE SERVICE WORKER FAIT, et rien d'autre :
   * réseau d'abord, en revalidant auprès du serveur (`cache: 'no-cache'`) : en ligne,
     le visiteur a toujours la version publiée. La copie ne sert que si le réseau manque ;
   * la copie hors ligne est datée par une empreinte du contenu. Publier une page
-    change `sw.js`, donc le navigateur réinstalle la copie entière et jette l'ancienne.
+    change `sw.js`, donc le navigateur réinstalle la copie entière et jette l'ancienne ;
+  * cette empreinte est aussi dans l'adresse demandée à l'installation (`?v=`). Cloudflare
+    garde les .pdf, .js et images une dizaine de minutes et ignore `no-cache` : à l'adresse
+    nue, il pouvait mettre le CV d'avant dans la copie neuve (mesuré le 2026-12-23).
 
 POURQUOI L'ENREGISTREMENT TESTE LE DOMAINE. L'aperçu du cockpit sert ces mêmes pages
 sur 127.0.0.1:8011 en y injectant son jeton d'écriture : un service worker enregistré
@@ -129,14 +132,25 @@ SW = """\
 // Réseau d'abord, copie locale si le réseau manque. Seuls les chemins ci-dessous, tous
 // publics, passent par ici ; toute autre requête va au réseau comme sans ce fichier.
 const PREFIXE = 'robin-denis-site-';
-const CACHE = PREFIXE + '__VERSION__';
+const VERSION = '__VERSION__';
+const CACHE = PREFIXE + VERSION;
 const CHEMINS = new Set(__CHEMINS__);
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE)
-    .then((c) => c.addAll([...CHEMINS].map((u) => new Request(u, { cache: 'no-cache' }))))
-    .then(() => self.skipWaiting()));
+  e.waitUntil(installer().then(() => self.skipWaiting()));
 });
+
+// L'empreinte dans l'adresse évite la copie que Cloudflare garde du fichier d'avant ; la
+// réponse est rangée sous l'adresse sans empreinte. Une seule absente ou coupée, et
+// l'installation échoue : la copie précédente continue de servir.
+async function installer() {
+  const chemins = [...CHEMINS];
+  const reponses = await Promise.all(chemins.map((u) => fetch(u + '?v=' + VERSION, { cache: 'no-cache' })));
+  const i = reponses.findIndex((r) => r.status !== 200);
+  if (i >= 0) throw new Error('copie hors ligne incomplète : ' + chemins[i]);
+  const c = await caches.open(CACHE);
+  await Promise.all(chemins.map((u, j) => c.put(u, reponses[j])));
+}
 
 // Le domaine porte aussi /academy/, d'un autre dépôt : on ne jette que nos propres copies.
 self.addEventListener('activate', (e) => {
@@ -152,8 +166,14 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(reseauDabord(e, url.pathname));
 });
 
+const date = (r) => Date.parse(r.headers.get('last-modified'));
+
+// Juste après une publication, Cloudflare peut rendre l'ancien fichier : il ne remplace pas
+// une copie plus récente.
 async function garder(chemin, reponse) {
   const c = await caches.open(CACHE);
+  const copie = await c.match(chemin);
+  if (copie && date(copie) > date(reponse)) return;
   await c.put(chemin, reponse);
 }
 

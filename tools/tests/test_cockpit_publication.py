@@ -5,6 +5,8 @@ Une écriture du cockpit passe par `journal.ecriture` (spec § 5.4) : les tests 
 édition faite depuis le cockpit l'écrivent dans ce bloc ; un fichier écrit hors du bloc est une
 modification étrangère, refusée."""
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -298,6 +300,50 @@ def test_le_perimetre_ne_couvre_aucun_chemin_servi_par_un_autre_depot():
                       if pub.dans_perimetre(p) or pub.dans_perimetre(p + "index.html"))
     assert couverts == [], (f"le périmètre de publication couvre {couverts}, que "
                             f"{[servi_ailleurs.SERVI_PAR_UN_AUTRE_DEPOT[c] for c in couverts]} sert à sa place")
+
+
+@pytest.fixture(scope="module")
+def site_reconstruit(tmp_path_factory):
+    """Une copie du site suivi par git, où un libellé de menu change, puis le vrai `build_site.py`.
+
+    Rend (copie, fichiers écrits). Chaque fichier est daté de 1980 avant le build : une date
+    changée dit qu'il a été écrit, même à contenu égal."""
+    copie = tmp_path_factory.mktemp("site") / "copie"
+    for rel in _g(SITE, "ls-files", "-z").split("\0"):
+        if rel and (SITE / rel).is_file():
+            (copie / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SITE / rel, copie / rel)
+    _g(copie, "init", "-q", "-b", "main")
+    _g(copie, "add", "-A")
+    _g(copie, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-q", "-m", "init")
+    textes = json.loads((copie / "site_texts.json").read_text(encoding="utf-8"))
+    textes["fr"]["nav_projects"] += " neufs"
+    (copie / "site_texts.json").write_text(json.dumps(textes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fichiers = [p for p in copie.rglob("*") if p.is_file() and ".git" not in p.relative_to(copie).parts]
+    for p in fichiers:
+        os.utime(p, (315532800, 315532800))
+    cp = subprocess.run([sys.executable, "-B", "tools/build_site.py"], cwd=copie, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", timeout=120)
+    assert cp.returncode == 0, cp.stdout + cp.stderr
+    ecrits = {p.relative_to(copie).as_posix() for p in copie.rglob("*")
+              if p.is_file() and ".git" not in p.relative_to(copie).parts and p.stat().st_mtime != 315532800}
+    return copie, ecrits
+
+
+def test_chaque_fichier_ecrit_par_le_build_est_dans_le_perimetre(site_reconstruit):
+    """« Publier » lance `build_site.py` : un fichier qu'il écrit hors du périmètre fait refuser
+    la publication. Mesuré le 2026-12-24 pour `404.html`, `sitemap.xml` et `robots.txt`."""
+    _, ecrits = site_reconstruit
+    assert {"index.html", "404.html", "sitemap.xml", "robots.txt", "sw.js"} <= ecrits   # contre-vacuité
+    assert sorted(c for c in ecrits if not pub.dans_perimetre(c)) == []
+
+
+def test_un_libelle_de_menu_change_ne_sort_pas_du_perimetre(site_reconstruit):
+    """Le cas vécu : le libellé change `404.html`, et l'état du cockpit ne doit nommer aucun intrus."""
+    copie, _ = site_reconstruit
+    e = pub.etat(copie)
+    assert "404.html" in {f["chemin"] for f in e["fichiers"]}
+    assert e["hors_perimetre"] == []
 
 
 def test_chaque_entree_du_perimetre_et_des_sources_existe_dans_le_site():
