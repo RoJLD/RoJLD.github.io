@@ -116,9 +116,26 @@ def test_une_fenetre_de_la_frise_garde_le_focus_puis_le_rend(page):
     assert page.locator(".ht-item").nth(4).evaluate("e => e === document.activeElement")
 
 
+def test_deux_fenetres_ouvertes_de_suite_rendent_la_touche_tab(page):
+    """Une aide technique peut activer un jalon derrière la fenêtre ouverte."""
+    page.evaluate("[2, 3].forEach(i => document.querySelectorAll('.ht-item')[i].click())")
+    page.keyboard.press("Escape")
+    vus = set()
+    for _ in range(3):
+        page.keyboard.press("Tab")
+        assert not page.evaluate(FOCUS_DANS, ".modal-ov")
+        vus.add(page.evaluate("document.activeElement.outerHTML"))
+    assert len(vus) == 3
+
+
 def test_l_accueil_imprime_montre_chaque_section_en_clair(page):
     """Une section pas encore défilée s'imprimait blanche."""
+    page.locator(".ht-item").first.click()               # une fenêtre ouverte ne couvre pas la feuille
+    page.set_viewport_size({"width": 720, "height": 1000})
     page.emulate_media(media="print")
+    assert not page.locator(".modal-ov.open").is_visible()
+    cadre = page.locator("#journeyScroll").evaluate("e => e.scrollWidth - e.clientWidth")
+    assert cadre <= 0, "la frise imprimée est coupée"
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert set(page.evaluate("[...document.querySelectorAll('.rv')].map(e => getComputedStyle(e).opacity)")) == {"1"}
     assert page.get_attribute("html", "data-theme") == "light"

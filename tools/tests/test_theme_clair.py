@@ -339,6 +339,15 @@ def test_chaque_texte_se_lit_sur_chaque_fond(page, theme):
 
 
 @pytest.mark.parametrize("page", PAGES_A_PALETTE)
+def test_le_vert_et_l_ambre_se_lisent_en_theme_clair(page):
+    """Ils écrivent la disponibilité et des étiquettes : 3,3 et 3,2 sur blanc avant le 2026-12-24."""
+    pal = _couleurs(_html_disque(page), "light")
+    for c in {"--green", "--warm"} & set(pal):
+        for f in ("--bg-0", "--bg-2"):
+            assert _contraste(pal[c], pal[f]) >= 4.5, (page, c, f)
+
+
+@pytest.mark.parametrize("page", PAGES_A_PALETTE)
 def test_le_theme_clair_n_est_pas_une_degradation_du_theme_sombre(page):
     """Chaque variable de texte, pas seulement celle du corps.
 
