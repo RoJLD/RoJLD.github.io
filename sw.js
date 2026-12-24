@@ -2,7 +2,7 @@
 // Réseau d'abord, copie locale si le réseau manque. Seuls les chemins ci-dessous, tous
 // publics, passent par ici ; toute autre requête va au réseau comme sans ce fichier.
 const PREFIXE = 'robin-denis-site-';
-const CACHE = PREFIXE + 'd292ce107905419b';
+const CACHE = PREFIXE + 'bdc1791be534d043';
 const CHEMINS = new Set([
   "/",
   "/articles/couverture-dynamique.en.html",

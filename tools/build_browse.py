@@ -14,6 +14,7 @@ import json
 import pathlib
 import re
 
+import audience
 import nav
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -260,6 +261,7 @@ footer{text-align:center;padding:40px 0;color:var(--tx-3);font-size:12px;border-
 @media(max-width:1150px){.nav-r{gap:11px}.nav-r a{font-size:10.5px;letter-spacing:.01em;padding-block:4px}.nav-brand{font-size:17px;margin-right:14px}.nav-i{padding-left:max(14px,calc(50% - 468px));padding-right:14px}.nav-btns{margin-left:8px}.ctrl-btn{width:32px;height:32px}}
 @media(max-width:1023px){/* AUCUN `order:` ici : sous ce seuil l'ordre visuel doit rester celui du DOM (WCAG 2.4.3, niveau A). Mesures, hauteurs et contre-exemple : tools/nav.py, section « ordre de tabulation sous 1024 px ». */nav{position:static;padding:10px 0}.nav-i{flex-wrap:wrap;row-gap:6px;padding:0 18px}.nav-brand{font-size:19px}.nav-btns{margin-left:auto}.nav-btns::before{display:none}.ctrl-btn{width:38px;height:38px}.nav-r{flex:1 1 100%;flex-wrap:wrap;row-gap:2px;column-gap:14px;overflow:visible;padding-block:0}.nav-r a{font-size:11px;letter-spacing:.02em;padding-block:5px}header.hd{padding:22px 0 6px}.e-controls{top:0}}
 </style>
+@@AUDIENCE@@
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
@@ -409,6 +411,7 @@ def render_browse_page(profile) -> str:
     cards = "\n".join(render_card(en) for en in aggregate(profile))
     updated = profile.get("$updated", "")  # une seule date pour tout le site
     return (PAGE_TEMPLATE
+            .replace("@@AUDIENCE@@", audience.balise())
             .replace("@@NAV@@", nav.render_nav("explorer"))
             .replace("@@CHIPS@@", _chips())
             .replace("@@CARDS@@", cards)
