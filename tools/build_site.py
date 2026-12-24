@@ -639,10 +639,17 @@ def render_pwa(profile):
     return build_pwa.tete()
 
 
+def render_audience(profile):
+    """La balise de mesure d'audience (tools/audience.py)."""
+    import audience
+    return audience.balise()
+
+
 # ── Registre des sections (extensible) ────────────────────────────────────────
 # name section HTML -> fonction render (marqueur <!-- BUILD:name -->)
 HTML_SECTIONS = {
     "pwa": render_pwa,
+    "audience": render_audience,
     "blog": render_blog,
     "interests": render_interests,
     "testimonials": render_testimonials,
