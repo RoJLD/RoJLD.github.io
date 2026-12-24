@@ -20,7 +20,7 @@ from tools.cockpit import config, journal
 PERIMETRE = ("profile.json", "site_texts.json", "index.html", "articles/", "projects/",
              "demos/", "explorer/", "highlights/", "graph/", "cv/prefab/",
              "assets/js/cv-templates.js", "data/profile_graph.json",
-             "manifest.webmanifest", "sw.js")
+             "manifest.webmanifest", "sw.js", "404.html", "sitemap.xml", "robots.txt")
 SOURCES = ("profile.json", "site_texts.json")
 DEPOT_PAGES = "RoJLD/RoJLD.github.io"
 URL_SITE = "https://robin-denis.com/"
