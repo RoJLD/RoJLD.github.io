@@ -301,8 +301,27 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
 
   // ---- Drag de nœud (DOM pur) + pan/zoom ----
   const svg = document.getElementById('graph');
-  let vb = { x:0, y:0, w:1000, h:700 }, dragNode = null, panning = false, last = null;
+  let vb = { x:0, y:0, w:1000, h:700 }, ratio = 700 / 1000, dragNode = null, panning = false, last = null;
   function setVB(){ svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
+  // Le SVG servi est au format de l'ordinateur ; sur un téléphone, les places prévues pour lui.
+  const etroit = window.matchMedia('(max-width:640px)');
+  function placer(){
+    const f = GD.formats[etroit.matches ? 'telephone' : 'bureau'];
+    vb = { x:0, y:0, w:f.w, h:f.h }; ratio = f.h / f.w; setVB();
+    NODES.forEach(function(n, i){ n.x = f.places[i][0]; n.y = f.places[i][1]; });
+    document.querySelectorAll('.gnode').forEach(function(g, i){
+      const n = NODES[i], cote = f.places[i][2], t = g.querySelector('text');
+      g.setAttribute('transform', 'translate(' + n.x + ',' + n.y + ')');
+      t.setAttribute('x', cote * Math.abs(t.getAttribute('x')));
+      t.setAttribute('text-anchor', cote === 1 ? 'start' : 'end');
+    });
+    document.querySelectorAll('.gedge').forEach(function(l){
+      const s = byId[l.dataset.s], t = byId[l.dataset.t];
+      l.setAttribute('x1', s.x); l.setAttribute('y1', s.y);
+      l.setAttribute('x2', t.x); l.setAttribute('y2', t.y);
+    });
+  }
+  etroit.addEventListener('change', placer);
   function svgPt(ev){
     const ctm = svg.getScreenCTM();
     if (!ctm) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
@@ -336,13 +355,13 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
   svg.addEventListener('wheel', function(ev){
     ev.preventDefault();
     const p = svgPt(ev), f = ev.deltaY < 0 ? 0.9 : 1.1;
-    const nw = Math.min(2000, Math.max(200, vb.w * f)), nh = nw * (700 / 1000);
+    const nw = Math.min(2000, Math.max(200, vb.w * f)), nh = nw * ratio;
     vb.x = p.x - (p.x - vb.x) * (nw / vb.w); vb.y = p.y - (p.y - vb.y) * (nh / vb.h);
     vb.w = nw; vb.h = nh; setVB();
   }, { passive: false });
   function zoomBy(f){
     const cxv = vb.x + vb.w / 2, cyv = vb.y + vb.h / 2;
-    const nw = Math.min(2000, Math.max(200, vb.w * f)), nh = nw * (700 / 1000);
+    const nw = Math.min(2000, Math.max(200, vb.w * f)), nh = nw * ratio;
     vb.x = cxv - nw / 2; vb.y = cyv - nh / 2; vb.w = nw; vb.h = nh; setVB();
   }
   document.getElementById('zoomIn').addEventListener('click', function(){ zoomBy(0.8); });
@@ -376,7 +395,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
     if (th){ root.setAttribute('data-theme', th); document.getElementById('themeBtn').textContent = th === 'light' ? '☀️' : '🌙'; }
     const lg = localStorage.getItem('lang') || 'fr';
     if (lg !== 'fr') applyGraphLang(lg);
-    setVB();
+    if (etroit.matches) placer(); else setVB();
   })();
 </script>
 </body>
@@ -512,8 +531,78 @@ def _norme(dx, dy):
     return math.sqrt(dx * dx + dy * dy)
 
 
+# Les deux dessins de la page (largeur, hauteur), en unités SVG. Sous 640 px de large le cadre est
+# en hauteur : le dessin de l'ordinateur n'en remplirait que la moitié, avec des textes de 3 px.
+FORMATS = {"bureau": (1000, 700), "telephone": (540, 780)}
+GRAVITE = 1.0       # rappel vers le centre, rapporté à l'attraction d'une arête de longueur idéale
+MARGE = 8           # entre le bord du dessin et ce qui y est posé
+ECART = 4           # entre deux nœuds, texte compris
+COIN_ZOOM = (62, 116)   # coin bas droit laissé libre : les boutons + et − le recouvrent
+
+
+def _largeur_texte(n):
+    """Largeur du texte d'un nœud dans la plus longue des deux langues, un peu au-dessus de celle
+    que Chromium mesure en DM Sans 9 px (de 3,9 à 5,2 par caractère, 6,7 pour « C# »)."""
+    return 5.2 * max(len(n["fr"]), len(n["en"])) + 4
+
+
+def _ranger(nodes, voulu, ordre, width, height):
+    """{id: (x, y, côté)} : chaque nœud, avec son texte, à la place libre la plus proche de `voulu`.
+
+    `côté` vaut 1 si le texte est à droite du nœud, -1 à gauche. Les nœuds passent dans l'ordre
+    `ordre` ; un nœud sans place libre garde la position voulue, texte à droite (jamais le cas du
+    vrai profil, gardé par `test_build_graph.py::test_le_vrai_graphe_est_lisible`)."""
+    par_id = {n["id"]: n for n in nodes}
+    pris = [(width - COIN_ZOOM[0], height - COIN_ZOOM[1], width, height)]
+    places = {}
+    for nid in ordre:
+        r = NODE_R.get(par_id[nid]["type"], 6)
+        long = r + 3 + _largeur_texte(par_id[nid])
+        haut = max(r, 7)                                 # le texte dépasse d'un petit nœud
+        vx, vy = voulu[nid]
+        if nid == "identity:self":                       # au centre, avant tous les autres
+            xs, ys = [vx], [vy]
+        else:
+            xs = sorted(range(MARGE, width - MARGE + 1, 4), key=lambda x: abs(x - vx))
+            ys = sorted(range(MARGE + haut, height - MARGE - haut + 1, 3), key=lambda y: abs(y - vy))
+        mieux = None
+        for y in ys:
+            dy = (y - vy) * (y - vy)
+            if mieux and dy >= mieux[0]:
+                break
+            for x in xs:
+                d = dy + (x - vx) * (x - vx)
+                if mieux and d >= mieux[0]:
+                    break
+                for cote in (1, -1):
+                    g, dr = (x - r, x + long) if cote == 1 else (x - long, x + r)
+                    if g < MARGE or dr > width - MARGE:
+                        continue
+                    if all(dr + ECART <= a or c + ECART <= g or y + haut + ECART <= b or h + ECART <= y - haut
+                           for a, b, c, h in pris):
+                        mieux = (d, x, y, cote, (g, y - haut, dr, y + haut))
+                        break
+        if mieux:
+            _, x, y, cote, boite = mieux
+            pris.append(boite)
+            places[nid] = (float(x), float(y), cote)
+        else:
+            places[nid] = (round(vx, 2), round(vy, 2), 1)
+    return places
+
+
 def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
-    """Positions des nœuds, les mêmes au bit près sous Linux et sous Windows.
+    """{id: (x, y)}, cf. `disposer`."""
+    return {nid: (x, y) for nid, (x, y, _) in disposer(nodes, edges, width, height, iterations).items()}
+
+
+def disposer(nodes, edges, width=1000, height=700, iterations=300):
+    """{id: (x, y, côté du texte)}, les mêmes au bit près sous Linux et sous Windows.
+
+    Des forces rapprochent les nœuds liés et écartent les autres, puis `_ranger` pose chacun sans
+    qu'il en recouvre un autre. Le rappel vers le centre est ce qui tient ensemble les parties du
+    graphe qu'aucune arête ne relie : sans lui elles s'éloignaient sans limite, et la mise à
+    l'échelle écrasait 71 nœuds sur 74 dans un coin (mesuré le 2026-12-24).
 
     Le calcul amplifie tout écart : un seul sinus faux d'un dernier bit au départ peut déplacer
     73 nœuds sur 74 à l'arrivée, de plus de 10 px (mesuré le 2026-12-24). D'où aucune fonction
@@ -540,7 +629,7 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
     t = width / 10.0
     dt = t / (iterations + 1)
     for _ in range(iterations):
-        disp = {nid: [0.0, 0.0] for nid in ids}
+        disp = {nid: [(cx - pos[nid][0]) * GRAVITE, (cy - pos[nid][1]) * GRAVITE] for nid in ids}
         for i in range(n):                               # répulsion O(n²)
             for j in range(i + 1, n):
                 a, b = ids[i], ids[j]
@@ -578,14 +667,19 @@ def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
         miny, maxy = min(ys), max(ys)
         spanx = (maxx - minx) or 1.0
         spany = (maxy - miny) or 1.0
-        s = min((width - 2 * pad) / spanx, (height - 2 * pad) / spany)
-        offx = (width - spanx * s) / 2.0 - minx * s
-        offy = (height - spany * s) / 2.0 - miny * s
-        for nid in others:
-            pos[nid][0] = pos[nid][0] * s + offx
-            pos[nid][1] = pos[nid][1] * s + offy
-    pos["identity:self"] = [float(cx), float(cy)]
-    return {nid: (round(pos[nid][0], 2), round(pos[nid][1], 2)) for nid in ids}
+        for nid in others:                               # chaque axe remplit le dessin
+            pos[nid][0] = pad + (pos[nid][0] - minx) / spanx * (width - 2 * pad)
+            pos[nid][1] = pad + (pos[nid][1] - miny) / spany * (height - 2 * pad)
+    if "identity:self" in idx:
+        pos["identity:self"] = [cx, cy]
+    liens = [0] * n
+    for si, ti in adj:
+        liens[si] += 1
+        liens[ti] += 1
+    # Les plus liés choisissent leur place d'abord : ce sont eux qui tiennent la forme du graphe.
+    ordre = sorted(ids, key=lambda nid: (nid != "identity:self", -liens[idx[nid]]))
+    places = _ranger(nodes, pos, ordre, width, height)
+    return {nid: places[nid] for nid in ids}
 
 
 TYPE_COLOR = {
@@ -607,14 +701,16 @@ def assemble(profile):
     lens_ids = build_highlights.lens_domains(profile)
     nodes = graph_nodes(profile)
     edges = graph_edges(profile)
-    coords = compute_layout(nodes, edges)
+    formats = {}
+    for nom, (w, h) in FORMATS.items():
+        places = disposer(nodes, edges, w, h)
+        formats[nom] = {"w": w, "h": h, "places": [places[n["id"]] for n in nodes]}
     out_nodes = []
-    for n in nodes:
-        x, y = coords[n["id"]]
+    for n, (x, y, _) in zip(nodes, formats["bureau"]["places"]):
         out_nodes.append({"id": n["id"], "type": n["type"], "fr": n["fr"], "en": n["en"],
                           "x": float(x), "y": float(y),
                           "href": _node_href(n["id"], n["type"], profile, lens_ids)})
-    return {"nodes": out_nodes, "edges": edges}
+    return {"nodes": out_nodes, "edges": edges, "formats": formats}
 
 
 def _edges_svg(data):
@@ -630,13 +726,14 @@ def _edges_svg(data):
 
 def _nodes_svg(data):
     out = []
-    for n in data["nodes"]:
+    for n, (_, _, cote) in zip(data["nodes"], data["formats"]["bureau"]["places"]):
         r = NODE_R.get(n["type"], 6)
+        ancre = "" if cote == 1 else ' text-anchor="end"'
         out.append(
             f'<g class="gnode" data-id="{e(n["id"])}" data-type="{e(n["type"])}" '
             f'transform="translate({n["x"]},{n["y"]})">'
             f'<circle r="{r}" fill="{TYPE_COLOR.get(n["type"], "#888")}"/>'
-            f'<text class="glabel" x="{r + 3}" y="4" data-fr="{e(n["fr"])}" data-en="{e(n["en"])}">'
+            f'<text class="glabel" x="{cote * (r + 3)}" y="4"{ancre} data-fr="{e(n["fr"])}" data-en="{e(n["en"])}">'
             f'{e(n["fr"])}</text></g>'
         )
     return "\n".join(out)
