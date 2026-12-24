@@ -162,7 +162,7 @@
 
 <script>
 // ── Taxonomy ──────────────────────────────────────────────────────────────────
-// Source unique : profile.json (comme analyzer.html). La liste en dur d'avant
+// Source unique : profile.json (comme match.html). La liste en dur d'avant
 // décrivait 10 compétences dont 2 non déclarées (Bloomberg, Fixed Income) et
 // ignorait les 6 compétences `engineering` : elle dérivait sans bruit du corpus.
 const SKILL_ID = name => String(name).toLowerCase()
@@ -248,7 +248,7 @@ function getJDPercentile(pct) {
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 async function init() {
-  // Même source que analyzer.html : profile.json, jamais une copie locale.
+  // Même source que match.html : profile.json, jamais une copie locale.
   try {
     const res = await fetch("profile.json");
     if (!res.ok) throw new Error("profile.json introuvable (status " + res.status + ")");

@@ -6,7 +6,7 @@ tldr: la couverture dynamique en delta-hedging fonctionne bien en théorie, mais
 
 Dans le cadre de mon projet de fin d'études à l'ECE Paris, réalisé en partenariat avec EY, j'ai travaillé sur la **modélisation et le pilotage de stratégies de couverture dynamique** appliquées aux portefeuilles d'assurance et bancaires.
 
-L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, modèles à volatilité locale) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.
+L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, Heston) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.
 
 ## Le cadre théorique
 
@@ -27,7 +27,7 @@ En théorie, avec un rebalancement continu et sans coûts de transaction, le P&L
 
 ## Trois effets à connaître
 
-Les chiffres du premier point viennent d'une simulation volontairement simple : un call à trois mois, à la monnaie, dans le monde de Black-Scholes (volatilité constante de 20 %, 200 000 trajectoires). Ce ne sont pas des résultats sur données de marché.
+Les chiffres du premier point viennent d'une simulation faite pour cet article, volontairement simple : la vente d'un call à trois mois, à la monnaie, dans le monde de Black-Scholes (volatilité constante de 20%, taux nul, 200 000 trajectoires). L'erreur de hedging est l'écart-type du résultat final. Ce ne sont pas des résultats du projet, ni des données de marché.
 
 ### 1. L'impact de la fréquence de rebalancement
 

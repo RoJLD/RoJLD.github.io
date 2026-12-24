@@ -80,7 +80,7 @@
 
 <h2>Introduction</h2>
 <p>Dans le cadre de mon projet de fin d'études à l'ECE Paris, réalisé en partenariat avec EY, j'ai travaillé sur la <strong>modélisation et le pilotage de stratégies de couverture dynamique</strong> appliquées aux portefeuilles d'assurance et bancaires.</p>
-<p>L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, modèles à volatilité locale) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.</p>
+<p>L'objectif : comparer les modèles théoriques de hedging (Black-Scholes, Heston) avec les contraintes opérationnelles réelles : coûts de transaction, fréquence de rebalancement, et gestion du basis risk.</p>
 <h2>Le cadre théorique</h2>
 <p>Le delta-hedging repose sur une idée simple : à chaque instant, on ajuste la quantité d'actif sous-jacent détenue pour neutraliser la sensibilité du portefeuille aux mouvements de prix.</p>
 <div class="formula">Δ = ∂V/∂S = N(d₁)   où   d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T)</div>
@@ -93,7 +93,7 @@
 <li><strong>Liquidité parfaite</strong> (pas toujours disponible)</li>
 </ul>
 <h2>Trois effets à connaître</h2>
-<p>Les chiffres du premier point viennent d'une simulation volontairement simple : un call à trois mois, à la monnaie, dans le monde de Black-Scholes (volatilité constante de 20 %, 200 000 trajectoires). Ce ne sont pas des résultats sur données de marché.</p>
+<p>Les chiffres du premier point viennent d'une simulation faite pour cet article, volontairement simple : la vente d'un call à trois mois, à la monnaie, dans le monde de Black-Scholes (volatilité constante de 20%, taux nul, 200 000 trajectoires). L'erreur de hedging est l'écart-type du résultat final. Ce ne sont pas des résultats du projet, ni des données de marché.</p>
 <h3>1. L'impact de la fréquence de rebalancement</h3>
 <p>Dans cette simulation, passer d'un rebalancement hebdomadaire à un rebalancement quotidien réduit l'erreur de hedging d'environ <strong>53%</strong> et augmente les montants échangés d'environ <strong>125%</strong>. C'est la règle de la racine carrée : cinq fois plus d'ajustements, une erreur divisée par √5 environ, des montants multipliés par √5 environ. Le bon rythme dépend donc du spread bid-ask et de la volatilité.</p>
 <h3>2. Volatilité stochastique vs implicite</h3>

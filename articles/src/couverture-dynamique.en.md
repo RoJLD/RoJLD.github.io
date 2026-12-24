@@ -6,7 +6,7 @@ tldr: delta hedging works well in theory, but transaction costs, stochastic vola
 
 As part of my final-year project at ECE Paris, carried out in partnership with EY, I worked on the **modelling and steering of dynamic hedging strategies** applied to insurance and banking portfolios.
 
-The goal: compare theoretical hedging models (Black-Scholes, local volatility models) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.
+The goal: compare theoretical hedging models (Black-Scholes, Heston) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.
 
 ## The theoretical framework
 
@@ -27,7 +27,7 @@ In theory, with continuous rebalancing and no transaction costs, the P&L of the 
 
 ## Three effects worth knowing
 
-The figures in the first point come from a deliberately simple simulation: a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, 200,000 paths). They are not results on market data.
+The figures in the first point come from a simulation made for this article, deliberately simple: selling a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, zero rate, 200,000 paths). Hedging error is the standard deviation of the final result. They are neither results of the project nor market data.
 
 ### 1. The impact of rebalancing frequency
 

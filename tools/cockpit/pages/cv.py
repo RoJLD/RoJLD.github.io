@@ -535,7 +535,7 @@ button.danger{color:#c0392b;border-color:#f0c4bd}
 __NAV__
 <h1>Profil — édition structurée</h1>
 <p class="sub">Les modifications passent par le <b>pipeline gouverné</b> (historique · validation · revue LLM · écriture atomique · graphe · rebuild), exactement comme l'éditeur JSON.</p>
-<div class="hint">Le profil est chargé <b>entier</b> et resoumis <b>entier</b> : les sections non éditables ici (parcours, ikigai, méta…) sont préservées à l'identique.</div>
+<div class="hint">Le profil est chargé <b>entier</b> et resoumis <b>entier</b> : les sections non éditables ici (parcours, démos, méta…) sont préservées à l'identique.</div>
 <div class="tabs" id="tabs"></div>
 <div class="cols">
   <div><div class="list" id="list"></div>

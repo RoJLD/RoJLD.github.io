@@ -96,29 +96,24 @@
       "label": "Classes Préparatoires MPSI – MP"
     },
     {
-      "id": "project:elysium",
-      "type": "project",
-      "label": "ELYSIUM — Sovereign Cognitive Architecture"
-    },
-    {
       "id": "project:pfe-hedging",
       "type": "project",
       "label": "Couverture dynamique en assurance/banque (PFE × EY)"
     },
     {
-      "id": "project:anthropos",
+      "id": "project:tms-bouygues",
       "type": "project",
-      "label": "Anthropos — Career OS & Life Architect"
+      "label": "Treasury Management System (Bouygues Telecom)"
+    },
+    {
+      "id": "project:crypto-exploration",
+      "type": "project",
+      "label": "CryptoExploration — recherche quant DeFi (ALTEN)"
     },
     {
       "id": "project:hmm-studio",
       "type": "project",
       "label": "hmm-studio — Modèles de Markov cachés contraints"
-    },
-    {
-      "id": "project:agagi",
-      "type": "project",
-      "label": "AGAGI — Framework génétique multi-agents & AGI distribué"
     },
     {
       "id": "project:derivatives-pricer",
@@ -131,14 +126,34 @@
       "label": "Simulation Monte-Carlo — Mouvement Brownien Géométrique"
     },
     {
-      "id": "project:sudoku-cnn",
+      "id": "project:ppe-politique-monetaire",
       "type": "project",
-      "label": "Résolution de Sudoku par réseau de neurones convolutif"
+      "label": "Recherche & fixation de la politique monétaire (PPE)"
     },
     {
       "id": "project:vba-index-tool",
       "type": "project",
       "label": "Outil VBA d'analyse & visualisation d'indices boursiers"
+    },
+    {
+      "id": "project:elysium",
+      "type": "project",
+      "label": "ELYSIUM — Sovereign Cognitive Architecture"
+    },
+    {
+      "id": "project:agagi",
+      "type": "project",
+      "label": "AGAGI — Framework génétique multi-agents & AGI distribué"
+    },
+    {
+      "id": "project:anthropos",
+      "type": "project",
+      "label": "Anthropos — Career OS & Life Architect"
+    },
+    {
+      "id": "project:sudoku-cnn",
+      "type": "project",
+      "label": "Résolution de Sudoku par réseau de neurones convolutif"
     },
     {
       "id": "project:vhdl-calculator",
@@ -161,24 +176,9 @@
       "label": "Plugin Octoprint — Bed Leveller & Visualizer"
     },
     {
-      "id": "project:tms-bouygues",
-      "type": "project",
-      "label": "Treasury Management System (Bouygues Telecom)"
-    },
-    {
-      "id": "project:crypto-exploration",
-      "type": "project",
-      "label": "CryptoExploration — recherche quant DeFi (ALTEN)"
-    },
-    {
-      "id": "project:ppe-politique-monetaire",
-      "type": "project",
-      "label": "Recherche & fixation de la politique monétaire (PPE)"
-    },
-    {
       "id": "project:portfolio-site",
       "type": "project",
-      "label": "robin-denis.com — site portfolio & pipeline candidature"
+      "label": "robin-denis.com — site portfolio"
     },
     {
       "id": "article:couverture_dynamique",
@@ -418,36 +418,6 @@
       "rel": "has_domain"
     },
     {
-      "source": "project:elysium",
-      "target": "domain:ai",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:elysium",
-      "target": "domain:architecture",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:elysium",
-      "target": "domain:infra",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:elysium",
-      "target": "domain:knowledge-graph",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:elysium",
-      "target": "domain:research",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:elysium",
-      "target": "domain:dev",
-      "rel": "has_domain"
-    },
-    {
       "source": "project:pfe-hedging",
       "target": "domain:quant",
       "rel": "has_domain"
@@ -471,141 +441,6 @@
       "source": "project:pfe-hedging",
       "target": "education:ece",
       "rel": "context"
-    },
-    {
-      "source": "project:anthropos",
-      "target": "domain:dev",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:anthropos",
-      "target": "domain:product",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:anthropos",
-      "target": "domain:ai",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:hmm-studio",
-      "target": "domain:quant",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:hmm-studio",
-      "target": "domain:data",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:hmm-studio",
-      "target": "domain:research",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:agagi",
-      "target": "domain:ai",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:agagi",
-      "target": "domain:research",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:derivatives-pricer",
-      "target": "domain:quant",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:derivatives-pricer",
-      "target": "domain:finance",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:derivatives-pricer",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:monte-carlo-gbm",
-      "target": "domain:quant",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:monte-carlo-gbm",
-      "target": "domain:data",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:monte-carlo-gbm",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:sudoku-cnn",
-      "target": "domain:data",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:sudoku-cnn",
-      "target": "domain:ai",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:sudoku-cnn",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:vba-index-tool",
-      "target": "domain:finance",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:vba-index-tool",
-      "target": "domain:data",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:vba-index-tool",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:vhdl-calculator",
-      "target": "domain:dev",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:vhdl-calculator",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:atc-simulation",
-      "target": "domain:dev",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:atc-simulation",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:gripper-robot",
-      "target": "domain:dev",
-      "rel": "has_domain"
-    },
-    {
-      "source": "project:gripper-robot",
-      "target": "education:ece",
-      "rel": "context"
-    },
-    {
-      "source": "project:octoprint-bed-leveller",
-      "target": "domain:dev",
-      "rel": "has_domain"
     },
     {
       "source": "project:tms-bouygues",
@@ -653,6 +488,51 @@
       "rel": "context"
     },
     {
+      "source": "project:hmm-studio",
+      "target": "domain:quant",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:hmm-studio",
+      "target": "domain:data",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:hmm-studio",
+      "target": "domain:research",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:derivatives-pricer",
+      "target": "domain:quant",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:derivatives-pricer",
+      "target": "domain:finance",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:derivatives-pricer",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:monte-carlo-gbm",
+      "target": "domain:quant",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:monte-carlo-gbm",
+      "target": "domain:data",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:monte-carlo-gbm",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
       "source": "project:ppe-politique-monetaire",
       "target": "domain:finance",
       "rel": "has_domain"
@@ -666,6 +546,126 @@
       "source": "project:ppe-politique-monetaire",
       "target": "education:ece",
       "rel": "context"
+    },
+    {
+      "source": "project:vba-index-tool",
+      "target": "domain:finance",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:vba-index-tool",
+      "target": "domain:data",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:vba-index-tool",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:ai",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:architecture",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:infra",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:knowledge-graph",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:research",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:elysium",
+      "target": "domain:dev",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:agagi",
+      "target": "domain:ai",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:agagi",
+      "target": "domain:research",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:anthropos",
+      "target": "domain:dev",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:anthropos",
+      "target": "domain:product",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:anthropos",
+      "target": "domain:ai",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:sudoku-cnn",
+      "target": "domain:data",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:sudoku-cnn",
+      "target": "domain:ai",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:sudoku-cnn",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:vhdl-calculator",
+      "target": "domain:dev",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:vhdl-calculator",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:atc-simulation",
+      "target": "domain:dev",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:atc-simulation",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:gripper-robot",
+      "target": "domain:dev",
+      "rel": "has_domain"
+    },
+    {
+      "source": "project:gripper-robot",
+      "target": "education:ece",
+      "rel": "context"
+    },
+    {
+      "source": "project:octoprint-bed-leveller",
+      "target": "domain:dev",
+      "rel": "has_domain"
     },
     {
       "source": "project:portfolio-site",

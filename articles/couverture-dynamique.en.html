@@ -80,7 +80,7 @@
 
 <h2>Introduction</h2>
 <p>As part of my final-year project at ECE Paris, carried out in partnership with EY, I worked on the <strong>modelling and steering of dynamic hedging strategies</strong> applied to insurance and banking portfolios.</p>
-<p>The goal: compare theoretical hedging models (Black-Scholes, local volatility models) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.</p>
+<p>The goal: compare theoretical hedging models (Black-Scholes, Heston) against real operational constraints — transaction costs, rebalancing frequency, and basis risk management.</p>
 <h2>The theoretical framework</h2>
 <p>Delta hedging rests on a simple idea: at every instant, you adjust the quantity of the underlying asset held so as to neutralise the portfolio's sensitivity to price movements.</p>
 <div class="formula">Δ = ∂V/∂S = N(d₁)   where   d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T)</div>
@@ -93,7 +93,7 @@
 <li><strong>Perfect liquidity</strong> (not always available)</li>
 </ul>
 <h2>Three effects worth knowing</h2>
-<p>The figures in the first point come from a deliberately simple simulation: a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, 200,000 paths). They are not results on market data.</p>
+<p>The figures in the first point come from a simulation made for this article, deliberately simple: selling a three-month at-the-money call in a Black-Scholes world (constant 20% volatility, zero rate, 200,000 paths). Hedging error is the standard deviation of the final result. They are neither results of the project nor market data.</p>
 <h3>1. The impact of rebalancing frequency</h3>
 <p>In this simulation, moving from weekly to daily rebalancing cuts hedging error by about <strong>53%</strong> and raises the amounts traded by about <strong>125%</strong>. This is the square-root rule: five times as many adjustments, an error divided by roughly √5, amounts multiplied by roughly √5. The right pace therefore depends on the bid-ask spread and on volatility.</p>
 <h3>2. Stochastic vs implied volatility</h3>

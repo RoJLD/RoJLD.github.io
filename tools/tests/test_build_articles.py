@@ -85,6 +85,7 @@ CORRIGEES = (
     "Cependant, dans les périodes de stress",
     "Le rebalancement « intelligent »",
     "Nous avons trouvé qu'un seuil",
+    "modèles à volatilité locale",
 )
 
 

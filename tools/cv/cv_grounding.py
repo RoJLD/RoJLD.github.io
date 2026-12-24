@@ -21,7 +21,7 @@ est faite par du code contre la donnée réelle (`resolve_source`).
 **(b bis) La source est CLAMPÉE sur l'index réellement montré.** « Résout dans
 `profile.json` » ne suffisait pas, et c'était le trou le plus grave du module.
 Mesuré le 2026-07-28 sur le profil de production : `identity`, `meta`,
-`lifestyle` et `career_goals.short_term` résolvent tous les quatre — aucun n'est
+`lifestyle` et `career_goals.short_term` (sortis du profil le 2026-12-25) résolvaient tous les quatre — aucun n'était
 dans l'index montré — et la lettre « J'ai dirigé une équipe de cinquante
 personnes chez Goldman Sachs pendant huit ans. » obtenait `ok=True` avec chacun
 d'eux en `source`. Le vérificateur attestait alors un ancrage sur des faits que

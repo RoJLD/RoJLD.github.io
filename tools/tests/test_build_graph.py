@@ -276,3 +276,11 @@ def test_bi_label_unknown_id_falls_back_to_rid():
     # journey index invalide -> fallback
     r = bg._bi_label("journey:99", p)
     assert r["fr"] and r["en"]   # ne crashe pas (try/except ValueError/IndexError)
+
+
+def test_l_ordre_des_projets_ne_redessine_pas_le_graphe():
+    """L'ordre de `projects` est celui des cartes de /projects/ : le graphe n'en dépend pas."""
+    p = json.loads((bg.ROOT / "profile.json").read_text(encoding="utf-8"))
+    q = {**p, "projects": list(reversed(p["projects"]))}
+    assert q["projects"] != p["projects"]
+    assert bg.compute_layout(bg.graph_nodes(q), bg.graph_edges(q)) == bg.compute_layout(bg.graph_nodes(p), bg.graph_edges(p))
