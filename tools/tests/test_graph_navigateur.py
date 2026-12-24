@@ -143,3 +143,106 @@ def test_tourner_le_telephone_change_de_dessin_et_le_zoom_garde_ses_proportions(
     page.wait_for_selector('#graph[viewBox="0 0 540 780"]')
     _verifier(page, "telephone", "revenu")
     page.close()
+
+
+@pytest.fixture(params=[(1440, 900, False), (390, 844, True)], ids=["souris", "doigt"])
+def pointeur(request, navigateur, site):
+    """(page, appuyer sur un nœud) : un vrai clic de souris, ou un vrai toucher."""
+    w, h, tactile = request.param
+    page = navigateur.new_page(viewport={"width": w, "height": h}, has_touch=tactile, is_mobile=tactile)
+    page.goto(site)
+
+    def appuyer(nid):
+        disque = page.locator(f'.gnode[data-id="{nid}"] circle')
+        disque.tap() if tactile else disque.click()
+    yield page, appuyer
+    page.close()
+
+
+def _panneau(page):
+    return page.locator("#pTitle").inner_text() if page.locator("#panel").is_visible() else None
+
+
+def test_un_clic_sur_un_noeud_ouvre_son_panneau(pointeur):
+    """Le 2026-12-24, la souris n'ouvrait rien : `setPointerCapture` envoie le clic au SVG entier."""
+    page, appuyer = pointeur
+    appuyer("project:elysium")
+    assert _panneau(page).startswith("ELYSIUM")
+    page.keyboard.press("Escape")
+    assert _panneau(page) is None
+    appuyer("skill:Python")
+    assert _panneau(page) == "Python"
+
+
+def test_un_clic_sans_pointeur_ouvre_aussi_le_panneau(navigateur, site):
+    """Celui d'une aide technique : aucun `pointerdown` ne le précède."""
+    page = navigateur.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(site)
+    page.dispatch_event('.gnode[data-id="skill:Python"] circle', "click", {"bubbles": True})
+    assert _panneau(page) == "Python"
+    page.close()
+
+
+@pytest.mark.parametrize("largeur,hauteur", [(1440, 900), (1280, 720), (390, 844)])
+def test_un_long_panneau_tient_dans_le_cadre(navigateur, site, largeur, hauteur):
+    """Le cadre coupe ce qui dépasse : la croix ou le lien des nœuds les plus liés étaient hors d'atteinte."""
+    page = navigateur.new_page(viewport={"width": largeur, "height": hauteur})
+    page.goto(site)
+    a_portee = """s => { const e = document.querySelector(s), r = e.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; }"""
+    for nid in ("domain:dev", "education:ece", "domain:quant", "domain:data"):
+        page.evaluate("id => openPanel(byId[id])", nid)
+        page.locator(".g-stage").scroll_into_view_if_needed()
+        p, c = page.locator("#panel").bounding_box(), page.locator(".g-stage").bounding_box()
+        assert c["y"] <= p["y"] and p["y"] + p["height"] <= c["y"] + c["height"], nid
+        assert page.evaluate(a_portee, ".gp-close"), nid
+        page.mouse.move(p["x"] + 40, p["y"] + 40)
+        page.mouse.wheel(0, 2000)                        # un vrai défilement, celui qu'a le visiteur
+        page.wait_for_function("(() => { const p = document.getElementById('panel');"
+                               " return p.scrollTop + p.clientHeight >= p.scrollHeight - 1; })()")
+        assert page.evaluate(a_portee, "#pGo"), nid
+    page.close()
+
+
+def test_en_mode_cv_un_clic_choisit_un_domaine_et_un_autre_l_enleve(pointeur):
+    page, appuyer = pointeur
+    page.click("#cvToggle")
+    assert page.locator("#compose").is_disabled()
+    appuyer("domain:quant")
+    appuyer("domain:risk")
+    assert page.evaluate("[...picked].sort()") == ["domain:quant", "domain:risk"]
+    assert page.locator(".gnode.pick").count() == 2
+    assert page.locator("#compose").inner_text().endswith("(2)") and page.locator("#compose").is_enabled()
+    assert _panneau(page) is None
+    appuyer("domain:risk")
+    assert page.evaluate("[...picked]") == ["domain:quant"]
+    appuyer("skill:Python")                              # hors domaine : son panneau, comme hors mode CV
+    assert _panneau(page) == "Python"
+
+
+def _glisser(page, x, y, dx, dy):
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + dx, y + dy, steps=3)
+    page.mouse.up()
+
+
+def test_ni_un_petit_glisser_ni_un_clic_dans_le_vide_n_ouvrent_de_panneau(navigateur, site):
+    page = navigateur.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(site)
+    a = page.locator('.gnode[data-id="domain:quant"] circle').bounding_box()
+    x, y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2
+    _glisser(page, x, y, 6, 4)                           # 7 px : à peine plus que la tolérance de 5
+    b = page.locator('.gnode[data-id="domain:quant"] circle').bounding_box()
+    assert (b["x"] - a["x"], b["y"] - a["y"]) == pytest.approx((6, 4), abs=1)
+    assert _panneau(page) is None
+    page.mouse.click(x + 6, y + 4)                       # le glisser n'a pas mangé le clic suivant
+    assert _panneau(page) == "Finance quantitative"
+    page.keyboard.press("Escape")
+    cadre = page.locator("#graph").bounding_box()
+    page.mouse.click(cadre["x"] + 15, cadre["y"] + 15)   # le vide, juste après un nœud
+    assert _panneau(page) is None
+    _glisser(page, cadre["x"] + 15, cadre["y"] + 15, 40, 20)
+    assert _panneau(page) is None
+    assert page.get_attribute("#graph", "viewBox") != "0 0 1000 700"    # le dessin a bien glissé
+    page.close()

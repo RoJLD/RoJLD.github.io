@@ -82,7 +82,7 @@ header.hd p{color:var(--tx-2);font-size:15px;max-width:600px;margin:6px auto 0}
 .gnode.pick circle{stroke:var(--accent);stroke-width:3}
 .g-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11.5px;color:var(--tx-2)}
 .gleg{display:flex;align-items:center;gap:5px}.gleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.g-panel{position:absolute;top:12px;right:12px;width:260px;max-width:calc(100% - 24px);background:var(--bg-2);border:1px solid var(--border-hi);border-radius:var(--radius);padding:16px;box-shadow:0 12px 32px var(--shadow);display:none}
+.g-panel{position:absolute;top:12px;right:12px;width:260px;max-width:calc(100% - 24px);background:var(--bg-2);border:1px solid var(--border-hi);border-radius:var(--radius);padding:16px;box-shadow:0 12px 32px var(--shadow);display:none;max-height:calc(100% - 122px);overflow-y:auto}
 .g-panel.show{display:block}
 .g-panel .gp-type{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx-3);font-weight:600}
 .g-panel .gp-title{font-family:var(--serif);font-size:20px;margin:2px 0 8px}
@@ -156,7 +156,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
     demo:['Démos','Demos'], journey:['Parcours','Journey'], skill:['Compétences','Skills'] };
   let hiddenTypes = new Set(), cvMode = false, picked = new Set();
   let openId = null, searchQ = '', moved = false;
-  let downClient = null;
+  let downClient = null, downNode = null;
 
   function curLang(){ return root.getAttribute('data-lang') || 'fr'; }
 
@@ -232,9 +232,10 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
   });
 
   // ---- Clic : panneau détail OU sélection CV ----
-  document.getElementById('nodes').addEventListener('click', function(ev){
+  // Avec une souris, `setPointerCapture` adresse le clic au SVG et non au nœud : `downNode` le retient.
+  document.getElementById('graph').addEventListener('click', function(ev){
     if (moved){ moved = false; return; }
-    const g = ev.target.closest('.gnode'); if (!g) return;
+    const g = ev.target.closest('.gnode') || downNode; if (!g) return;
     const id = g.dataset.id, n = byId[id];
     if (cvMode && n.type === 'domain'){
       if (picked.has(id)) picked.delete(id); else picked.add(id);
@@ -262,6 +263,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
     const go = document.getElementById('pGo');
     if (n.href){ go.style.display = ''; go.href = n.href; } else { go.style.display = 'none'; }
     document.getElementById('panel').classList.add('show');
+    document.getElementById('panel').scrollTop = 0;      // un panneau long peut suivre un autre déjà défilé
   }
   function closePanel(){ openId = null; document.getElementById('panel').classList.remove('show'); }
   window.closePanel = closePanel;
@@ -332,7 +334,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
   svg.addEventListener('pointerdown', function(ev){
     moved = false;
     downClient = { x: ev.clientX, y: ev.clientY };
-    const g = ev.target.closest('.gnode');
+    const g = downNode = ev.target.closest('.gnode');
     if (g){ dragNode = g; }
     else { panning = true; svg.classList.add('panning'); }
     last = svgPt(ev); svg.setPointerCapture(ev.pointerId);
