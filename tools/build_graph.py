@@ -156,7 +156,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
     demo:['Démos','Demos'], journey:['Parcours','Journey'], skill:['Compétences','Skills'] };
   let hiddenTypes = new Set(), cvMode = false, picked = new Set();
   let openId = null, searchQ = '', moved = false;
-  let downClient = null;
+  let downClient = null, downNode = null;
 
   function curLang(){ return root.getAttribute('data-lang') || 'fr'; }
 
@@ -232,9 +232,10 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
   });
 
   // ---- Clic : panneau détail OU sélection CV ----
-  document.getElementById('nodes').addEventListener('click', function(ev){
+  // Avec une souris, `setPointerCapture` adresse le clic au SVG et non au nœud : `downNode` le retient.
+  document.getElementById('graph').addEventListener('click', function(ev){
     if (moved){ moved = false; return; }
-    const g = ev.target.closest('.gnode'); if (!g) return;
+    const g = ev.target.closest('.gnode') || downNode; if (!g) return;
     const id = g.dataset.id, n = byId[id];
     if (cvMode && n.type === 'domain'){
       if (picked.has(id)) picked.delete(id); else picked.add(id);
@@ -332,7 +333,7 @@ footer{text-align:center;padding:32px 0 8px;color:var(--tx-3);font-size:12px}
   svg.addEventListener('pointerdown', function(ev){
     moved = false;
     downClient = { x: ev.clientX, y: ev.clientY };
-    const g = ev.target.closest('.gnode');
+    const g = downNode = ev.target.closest('.gnode');
     if (g){ dragNode = g; }
     else { panning = true; svg.classList.add('panning'); }
     last = svgPt(ev); svg.setPointerCapture(ev.pointerId);
