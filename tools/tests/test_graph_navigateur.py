@@ -1,0 +1,145 @@
+"""`/graph/` dans un navigateur : le script pose les places prévues pour le téléphone, puis les rend.
+
+`test_build_graph.py` garde les places calculées ; seul un moteur de rendu dit si la page les
+applique. Sans Playwright, ces cas sautent (cf. `oracle_playwright`)."""
+import functools
+import http.server
+import json
+import pathlib
+import sys
+import threading
+
+import pytest
+
+ICI = pathlib.Path(__file__).resolve()
+sys.path[:0] = [str(ICI.parents[1]), str(ICI.parent)]
+import build_graph as bg  # noqa: E402
+import oracle_playwright  # noqa: E402
+
+# Par nœud : le centre du disque en unités du dessin, puis les rectangles à l'écran.
+RELEVE = """() => ({
+  viewBox: document.getElementById('graph').getAttribute('viewBox'),
+  dmSans: [...document.fonts].some(f => f.family.includes('DM Sans') && f.status === 'loaded'),
+  cadre: (r => [r.left, r.top, r.right, r.bottom])(document.querySelector('.g-stage').getBoundingClientRect()),
+  zoom: (r => [r.left, r.top, r.right, r.bottom])(document.querySelector('.g-zoom').getBoundingClientRect()),
+  noeuds: [...document.querySelectorAll('.gnode')].map(g => {
+    const m = g.transform.baseVal.getItem(0).matrix, r = e => {
+      const b = g.querySelector(e).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+    return {id: g.dataset.id, x: m.e, y: m.f, disque: r('circle'), texte: r('text')}; }),
+  aretes: [...document.querySelectorAll('.gedge')].map(l => [l.dataset.s, l.dataset.t,
+    ...['x1', 'y1', 'x2', 'y2'].map(a => +l.getAttribute(a))]),
+})"""
+
+
+class _Muet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture(scope="module")
+def site():
+    srv = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(_Muet, directory=str(bg.ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}/graph/"
+    srv.shutdown()
+
+
+@pytest.fixture(scope="module")
+def navigateur():
+    oracle_playwright.porte()
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        yield b
+        b.close()
+
+
+def _se_touchent(a, b):
+    return min(a[2], b[2]) - max(a[0], b[0]) > .5 and min(a[3], b[3]) - max(a[1], b[1]) > .5
+
+
+def _verifier(page, fmt, quoi):
+    page.evaluate("document.fonts.ready")
+    vu = page.evaluate(RELEVE)
+    prevu = json.loads(page.locator("#graph-data").text_content())
+    f = prevu["formats"][fmt]
+    assert vu["viewBox"] == f"0 0 {f['w']} {f['h']}", quoi
+    assert [[n["x"], n["y"]] for n in vu["noeuds"]] == [p[:2] for p in f["places"]], quoi
+    ou = {n["id"]: [n["x"], n["y"]] for n in vu["noeuds"]}
+    assert all([x1, y1] == ou[s] and [x2, y2] == ou[t] for s, t, x1, y1, x2, y2 in vu["aretes"]), quoi
+    c = vu["cadre"]
+    for i, n in enumerate(vu["noeuds"]):
+        d = n["disque"]
+        assert c[0] <= d[0] and c[1] <= d[1] and d[2] <= c[2] and d[3] <= c[3], (quoi, n["id"])
+        assert not _se_touchent(d, vu["zoom"]), (quoi, n["id"], "sous les boutons de zoom")
+        assert not [m["id"] for m in vu["noeuds"][:i] if _se_touchent(d, m["disque"])], (quoi, n["id"])
+    if vu["dmSans"]:                    # hors ligne, une autre police sert, d'une autre largeur
+        for i, n in enumerate(vu["noeuds"]):
+            assert not _se_touchent(n["texte"], vu["zoom"]), (quoi, n["id"], "texte sous les boutons de zoom")
+            mal = [m["id"] for j, m in enumerate(vu["noeuds"]) if i != j and (
+                _se_touchent(n["texte"], m["disque"]) or _se_touchent(n["texte"], m["texte"]))]
+            assert not mal, (quoi, n["id"], mal)
+
+
+@pytest.mark.parametrize("largeur,hauteur,fmt", [
+    (390, 844, "telephone"), (390, 740, "telephone"), (360, 640, "telephone"), (320, 568, "telephone"),
+    (640, 900, "telephone"),
+    (768, 1024, "bureau"), (1280, 720, "bureau"), (1440, 900, "bureau")])
+def test_les_places_prevues_sont_a_l_ecran_dans_les_deux_langues(navigateur, site, largeur, hauteur, fmt):
+    page = navigateur.new_page(viewport={"width": largeur, "height": hauteur})
+    erreurs = []
+    page.on("pageerror", lambda e: erreurs.append(str(e)))
+    page.goto(site)
+    _verifier(page, fmt, "fr")
+    page.evaluate("toggleLang()")
+    _verifier(page, fmt, "en")
+    assert not erreurs
+    page.close()
+
+
+def test_sur_un_telephone_le_noeud_suit_le_doigt_et_la_molette_garde_les_proportions(navigateur, site):
+    page = navigateur.new_page(viewport={"width": 390, "height": 844})
+    page.goto(site)
+    disque = page.locator('.gnode[data-id="domain:quant"] circle')
+    disque.scroll_into_view_if_needed()
+    a = disque.bounding_box()
+    x, y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 30, y + 20, steps=3)
+    page.mouse.up()
+    b = disque.bounding_box()
+    assert (b["x"] - a["x"], b["y"] - a["y"]) == pytest.approx((30, 20), abs=1)
+    page.mouse.wheel(0, -100)
+    page.wait_for_function("document.getElementById('graph').getAttribute('viewBox') !== '0 0 540 780'")
+    w, h = map(float, page.get_attribute("#graph", "viewBox").split()[2:])
+    assert w < 540 and h / w == pytest.approx(780 / 540)
+    page.close()
+
+
+def test_un_safari_ancien_garde_la_page_entiere(navigateur, site):
+    """Avant la version 14, `matchMedia` n'y a pas `addEventListener` : l'appeler arrêtait le script."""
+    page = navigateur.new_page(viewport={"width": 390, "height": 844})
+    page.add_init_script("MediaQueryList.prototype.addEventListener = undefined")
+    erreurs = []
+    page.on("pageerror", lambda e: erreurs.append(str(e)))
+    page.goto(site)
+    assert not erreurs
+    _verifier(page, "telephone", "Safari ancien")
+    page.close()
+
+
+def test_tourner_le_telephone_change_de_dessin_et_le_zoom_garde_ses_proportions(navigateur, site):
+    page = navigateur.new_page(viewport={"width": 390, "height": 844})
+    page.goto(site)
+    page.click("#zoomIn")
+    x, y, w, h = map(float, page.get_attribute("#graph", "viewBox").split())
+    assert w == pytest.approx(540 * .8) and h / w == pytest.approx(780 / 540)
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.wait_for_selector('#graph[viewBox="0 0 1000 700"]')
+    _verifier(page, "bureau", "tourné")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_selector('#graph[viewBox="0 0 540 780"]')
+    _verifier(page, "telephone", "revenu")
+    page.close()
