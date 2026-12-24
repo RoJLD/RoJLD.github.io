@@ -1,0 +1,39 @@
+# Une PR qui change un fait de profile.json attend l'accord de Robin sur les lignes changées.
+# Règle et mode d'emploi : docs/faits-du-cv.md.
+#
+# Le script est pris sur main : une PR n'assouplit pas la règle qui la juge. Ses commits sont
+# téléchargés et lus comme des données (git merge-tree, git cat-file).
+# `pull_request`, et non `pull_request_target` : GitHub bloque ce dernier par défaut sur les dépôts
+# publics depuis le 2026-12-02. Ce fichier-ci vient donc de la PR : le relire quand elle le modifie.
+# Pas de filtre sur les fichiers : un contrôle obligatoire qui ne se lance pas bloque la PR.
+# Pas de déclencheur sur les pushs : le cockpit de Robin publie directement sur main.
+name: Faits du CV
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  # Ce nom est celui que la protection de main exige : le changer bloquerait toutes les PR.
+  faits-du-cv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comparer les faits
+        env:
+          NUMERO: ${{ github.event.pull_request.number }}
+          TETE: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --quiet --no-tags origin "refs/pull/${NUMERO}/head"
+          # Seule la PR qui apporte le script est jugée par sa propre version.
+          [ -f tools/faits_cv.py ] || git show "${TETE}:tools/faits_cv.py" > tools/faits_cv.py
+          python3 tools/faits_cv.py --base HEAD --tete "$TETE"

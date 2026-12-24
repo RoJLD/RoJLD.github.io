@@ -261,12 +261,13 @@ def render_head(title: str, lang: str) -> str:
 
 
 def _author_bio(profile: dict, lang: str) -> str:
-    """Dérivée de identity.tagline + première formation.
+    """Dérivée de identity.tagline + formation la plus récente, quel que soit l'ordre de la
+    liste (sans date de fin, elle est en cours, donc la plus récente).
 
     La version écrite à la main était FR seulement ; `tagline` étant déjà bilingue,
     la dérivation fournit l'anglais sans travail supplémentaire."""
     tagline = _bi(profile["identity"]["tagline"], lang)
-    edu = (profile.get("education") or [{}])[0]
+    edu = max(profile.get("education") or [{}], key=lambda e: str(e.get("end") or "9999"))
     school = edu.get("school", "")
     years = re.findall(r"\d{4}", str(edu.get("period", "")))
     suffix = f" {years[-1]}" if years else ""
