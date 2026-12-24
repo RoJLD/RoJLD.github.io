@@ -823,11 +823,13 @@ function renderSkillsFromProfile(){
 
 
 // ═══ Journey drag-to-scroll ═══
-(function(){const el=document.getElementById('journeyScroll');if(!el)return;let down=false,sx=0,sl=0;
-el.addEventListener('mousedown',e=>{down=true;el.classList.add('drag');sx=e.pageX;sl=el.scrollLeft});
+(function(){const el=document.getElementById('journeyScroll');if(!el)return;let down=false,sx=0,sl=0,glisse=false;
+el.addEventListener('mousedown',e=>{down=true;glisse=false;el.classList.add('drag');sx=e.pageX;sl=el.scrollLeft});
 window.addEventListener('mouseup',()=>{down=false;el.classList.remove('drag')});
 el.addEventListener('mouseleave',()=>{down=false;el.classList.remove('drag')});
-el.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();el.scrollLeft=sl-(e.pageX-sx)});
+el.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();if(Math.abs(e.pageX-sx)>5)glisse=true;el.scrollLeft=sl-(e.pageX-sx)});
+// Lacher la frise au-dessus d'un jalon n'ouvre pas sa fenetre ; `detail` vaut 0 pour un clic du clavier.
+el.addEventListener('click',e=>{if(glisse&&e.detail)e.stopPropagation();glisse=false},true);
 // Ramene le jalon focalise ENTIER dans la frise : Chrome ne defile `overflow-x:auto` au
 // focus que si l'element est integralement hors vue, donc on tabulait sur une vignette
 // rognee (mesure 2026-10-15 : 6 jalons entiers sur 8 a 1920/1440/1024 px, 5/8 a 768 px,

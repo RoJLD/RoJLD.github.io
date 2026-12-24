@@ -62,14 +62,18 @@ def test_la_molette_au_dessus_de_la_frise_fait_defiler_la_page(page):
     page.wait_for_function("y => scrollY > y + 200", arg=avant, timeout=5000)
 
 
-def test_la_frise_se_parcourt_encore_a_la_souris(page):
+def test_glisser_la_frise_la_parcourt_sans_ouvrir_de_fenetre(page):
+    """Lâcher la souris au-dessus d'un jalon ouvrait sa fenêtre."""
     page.locator("#journeyScroll").scroll_into_view_if_needed()
     r = page.locator("#journeyScroll").bounding_box()
-    page.mouse.move(r["x"] + 500, r["y"] + 10)
+    page.mouse.move(r["x"] + 500, r["y"] + 60)
     page.mouse.down()
-    page.mouse.move(r["x"] + 350, r["y"] + 10, steps=3)
+    page.mouse.move(r["x"] + 350, r["y"] + 60, steps=3)
     page.mouse.up()
     assert page.evaluate("document.getElementById('journeyScroll').scrollLeft") == pytest.approx(150, abs=2)
+    assert page.locator(".modal-ov.open").count() == 0
+    page.mouse.click(r["x"] + 350, r["y"] + 60)
+    assert page.locator(".modal-ov.open").count() == 1
 
 
 def test_le_cv_s_obtient_au_clavier(page):
