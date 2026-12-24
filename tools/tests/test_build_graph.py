@@ -1,4 +1,4 @@
-import json, math, pathlib, sys
+import ast, inspect, json, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # tools/
 import build_graph as bg
 
@@ -66,7 +66,7 @@ def test_layout_deterministic_and_bounded():
 
 class _AutreBibliothequeC:
     """`math` tel qu'un autre système le rendrait : toute fonction qu'IEEE 754 n'oblige pas à
-    arrondir au plus près (sin, cos, hypot, pow…) y est fausse d'un dernier bit."""
+    arrondir au plus près (sin, cos, hypot…) y est fausse d'un dernier bit."""
 
     def __getattr__(self, nom):
         vrai = getattr(math, nom)
@@ -84,6 +84,9 @@ def test_layout_ne_depend_pas_de_la_bibliotheque_c(monkeypatch):
     monkeypatch.setattr(bg, "math", _AutreBibliothequeC())
     assert bg.math.cos(1.0) != math.cos(1.0)         # contre-vacuité : l'autre système diffère
     assert bg.compute_layout(nodes, edges) == ici
+    # `**` appelle le `pow` de la bibliothèque C sans passer par `math` : refusé à la lecture.
+    for f in (bg.compute_layout, bg._norme, bg._cos_sin):
+        assert not any(isinstance(n, ast.Pow) for n in ast.walk(ast.parse(inspect.getsource(f)))), f.__name__
 
 
 def test_cos_sin_de_la_page_sont_ceux_de_math():

@@ -515,9 +515,9 @@ def _norme(dx, dy):
 def compute_layout(nodes, edges, width=1000, height=700, iterations=300):
     """Positions des nœuds, les mêmes au bit près sous Linux et sous Windows.
 
-    Le calcul amplifie tout écart : quatre sinus faux d'un dernier bit au départ déplacent
-    73 nœuds sur 74 à l'arrivée, jusqu'à 4 px (mesuré le 2026-12-24). D'où
-    aucune fonction de `math` autre que `sqrt` ici, gardé par
+    Le calcul amplifie tout écart : un seul sinus faux d'un dernier bit au départ peut déplacer
+    73 nœuds sur 74 à l'arrivée, de plus de 10 px (mesuré le 2026-12-24). D'où aucune fonction
+    de `math` autre que `sqrt` ici, ni `**`, gardé par
     `test_build_graph.py::test_layout_ne_depend_pas_de_la_bibliotheque_c`."""
     ids = [n["id"] for n in nodes]
     n = len(ids)

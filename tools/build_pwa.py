@@ -141,7 +141,8 @@ self.addEventListener('install', (e) => {
 });
 
 // L'empreinte dans l'adresse évite la copie que Cloudflare garde du fichier d'avant ; la
-// réponse est rangée sous l'adresse sans empreinte. Une seule absente, et rien n'est installé.
+// réponse est rangée sous l'adresse sans empreinte. Une seule absente ou coupée, et
+// l'installation échoue : la copie précédente continue de servir.
 async function installer() {
   const chemins = [...CHEMINS];
   const reponses = await Promise.all(chemins.map((u) => fetch(u + '?v=' + VERSION, { cache: 'no-cache' })));
