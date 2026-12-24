@@ -1735,7 +1735,7 @@
   "meta": {
     "schema_version": "1.1.0",
     "public": true,
-    "note": "Ce fichier est la source de vérité machine-readable du profil. Les champs lifestyle.freedom_number et finances personnelles sont dans profile_private.json (non commité)."
+    "note": "Ce fichier est la source de vérité machine-readable du profil. Les champs lifestyle.freedom_number et finances personnelles sont dans profile_private.json (non commité). Essai."
   },
   "interests": [
     {
