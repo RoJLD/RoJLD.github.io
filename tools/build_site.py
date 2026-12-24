@@ -232,6 +232,16 @@ def _org(exp, lang):
     return ", ".join(parts)
 
 
+_KIND = {"stage": {"fr": "Stage", "en": "Internship"}}
+
+
+def _per(exp, lang):
+    """'Stage · Juin – Novembre 2024' : la nature du contrat, connue du profil, se lit avec les dates."""
+    kind = _KIND.get(exp.get("type"))
+    dates = fmt_range(exp["start"], exp["end"], lang)
+    return f"{kind[lang]} · {dates}" if kind else dates
+
+
 def render_experience(profile):
     """.tl (3 cartes) depuis profile.experiences[] (déjà bilingue, CV-consommé via _loc → additif).
     Clés data-i18n systématiques exp{i}_title/org/per/b{j}."""
@@ -245,7 +255,7 @@ def render_experience(profile):
             f'<div class="tl-i"><div class="cd"><div class="cd-h"><div class="cd-info">'
             f'<h3 data-i18n="exp{i}_title">{esc(_bi(e["title"], "fr"))}</h3>'
             f'<span class="org" data-i18n="exp{i}_org">{esc(_org(e, "fr"))}</span>'
-            f'<span class="per" data-i18n="exp{i}_per">{esc(fmt_range(e["start"], e["end"], "fr"))}</span>'
+            f'<span class="per" data-i18n="exp{i}_per">{esc(_per(e, "fr"))}</span>'
             f'</div></div><div class="cd-b"><ul>\n        {lis}\n    </ul></div></div></div>'
         )
     return '<div class="tl">\n    ' + "\n    ".join(cards) + "\n</div>"
@@ -256,7 +266,7 @@ def gen_i18n_exp(profile, lang):
     for i, e in enumerate(profile["experiences"], start=1):
         out.append(f'        exp{i}_title: {js_str(_bi(e["title"], lang))},')
         out.append(f'        exp{i}_org: {js_str(_org(e, lang))},')
-        out.append(f'        exp{i}_per: {js_str(fmt_range(e["start"], e["end"], lang))},')
+        out.append(f'        exp{i}_per: {js_str(_per(e, lang))},')
         for j, b in enumerate(_bi(e["bullets"], lang), start=1):
             out.append(f'        exp{i}_b{j}: {js_str(b)},')
     return "\n" + "\n".join(out) + "\n"
@@ -442,7 +452,7 @@ def _modal_experience(profile, eid):
                   for j, b in enumerate(_bi(e["bullets"], "fr"), start=1))
     return (f'<h3 data-i18n="exp{i}_title">{esc(_bi(e["title"], "fr"))}</h3>'
             f'<div class="modal-org" data-i18n="exp{i}_org">{esc(_org(e, "fr"))}</div>'
-            f'<div class="modal-per" data-i18n="exp{i}_per">{esc(fmt_range(e["start"], e["end"], "fr"))}</div>'
+            f'<div class="modal-per" data-i18n="exp{i}_per">{esc(_per(e, "fr"))}</div>'
             f'<ul class="modal-bullets">{lis}</ul>')
 
 

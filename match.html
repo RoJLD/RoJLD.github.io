@@ -490,7 +490,7 @@ function analyzeJD(jdRaw, profile) {
 
   // Activated Hidden Edge combos
   const matchedNames = new Set(matched.map(s => s.name));
-  const activatedCombos = profile.hidden_edge.combos.filter(c =>
+  const activatedCombos = (profile.hidden_edge?.combos ?? []).filter(c =>
     c.skills.every(sn => matchedNames.has(sn))
   );
 
@@ -680,7 +680,7 @@ function renderResults(res) {
   }
 
   // Hidden Edge combos
-  const totalCombos = profileData && profileData.hidden_edge ? profileData.hidden_edge.combos.length : 3;
+  const totalCombos = profileData && profileData.hidden_edge ? profileData.hidden_edge.combos.length : 0;
   document.getElementById('combo-badge').textContent = res.activatedCombos.length + ' / ' + totalCombos;
   const comboList = document.getElementById('combo-list');
   clearEl(comboList);
