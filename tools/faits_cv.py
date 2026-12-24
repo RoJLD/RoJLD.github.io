@@ -21,18 +21,19 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 
 FICHIER = "profile.json"
 CLE_ACCORD = "Accord-CV"
 
 # Tout ce qui n'est pas listé ici est un FAIT : un champ nouveau est donc protégé d'office.
 # Un chemin vaut pour tout ce qu'il contient ; « * » vaut pour n'importe quel élément.
+# N'y ont pas leur place, malgré les apparences : les libellés (un texte libre que le CV et le site
+# affichent), les `domains` et la `relevance` (tools/cv/cv_select.py choisit par eux les
+# expériences d'un CV : les changer peut en retirer un emploi).
 PRESENTATION = (
-    ("$schema",), ("$version",), ("$updated",), ("meta",),
-    ("domains",), ("project_tag_labels",), ("skills_labels",),       # libellés des filtres et des titres
-    ("experiences", "*", "domains"), ("experiences", "*", "relevance"),
-    ("projects", "*", "domains"), ("projects", "*", "featured"),
-    ("articles", "*", "domains"),
+    ("$schema",), ("$version",), ("$updated",), ("meta", "schema_version"),
+    ("projects", "*", "featured"),
 )
 
 
@@ -157,7 +158,10 @@ def _git(*args, depot=".") -> str:
 
 
 def _commit(ref: str, depot) -> str:
-    return _git("rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}", depot=depot).strip()
+    try:
+        return _git("rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}", depot=depot).strip()
+    except ComparaisonImpossible as exc:
+        raise ComparaisonImpossible(f"commit introuvable : {ref!r} (git fetch origin ?). {exc}") from None
 
 
 def versions(base: str, tete: str, *, depot=".") -> tuple:
@@ -183,12 +187,23 @@ def accords(base: str, tete: str, *, depot=".") -> dict:
 
 # --- dire -------------------------------------------------------------------------------------
 
+# Des « lettres » et un « symbole » que Python dit affichables et qui ne dessinent rien.
+_BLANCS = frozenset("\u115f\u1160\u2800\u3164\uffa0")
+
+
+def _se_voit(caractere: str) -> bool:
+    """Faux aussi pour un accent combinant ou un sélecteur de variante : « é » en deux caractères
+    se lit comme « é » en un seul, et Robin accorderait une ligne sans voir ce qui change."""
+    return (caractere.isprintable() and caractere not in _BLANCS
+            and not unicodedata.category(caractere).startswith("M"))
+
+
 def _lisible(valeur) -> str:
-    """Une seule ligne, et chaque caractère invisible écrit en clair (\\u00a0, \\u200b…)."""
+    """Une seule ligne, et chaque caractère qui ne se voit pas écrit en clair (\\u00a0, \\u200b…)."""
     if valeur is ABSENT:
         return "(absent)"
     texte = json.dumps(valeur, ensure_ascii=False)
-    return "".join(c if c.isprintable() else "".join(f"\\u{u:04x}" for u in _utf16(c)) for c in texte)
+    return "".join(c if _se_voit(c) else "".join(f"\\u{u:04x}" for u in _utf16(c)) for c in texte)
 
 
 def _utf16(caractere: str) -> list:

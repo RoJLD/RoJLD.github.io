@@ -518,3 +518,13 @@ def test_tags_echappes():
     page = build_articles.render_article_page(profile, "couverture_dynamique", "fr")
     assert "<b>&\"" not in page.split("</style>")[1]
     assert "&lt;b&gt;&amp;" in page
+
+
+def test_la_bio_cite_la_formation_la_plus_recente_quel_que_soit_l_ordre():
+    """tools/faits_cv.py laisse libre l'ordre des listes : aucun texte affiché ne doit en dépendre."""
+    import build_articles
+    ecoles = [{"school": "Récente", "end": "2026-09", "period": "2021 – 2026"},
+              {"school": "Ancienne", "end": "2021-06", "period": "2019 – 2021"}]
+    for education in (ecoles, ecoles[::-1]):
+        profile = {"identity": {"tagline": {"fr": "Métier"}}, "education": education}
+        assert build_articles._author_bio(profile, "fr") == "Métier · Récente 2026"

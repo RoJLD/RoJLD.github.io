@@ -17,6 +17,7 @@ DDR = "ddr-2026-01-01-exemple"
 
 PROFIL = {
     "$updated": "2026-01-01",
+    "projects": [{"id": "outil", "name": "Outil", "featured": False}],
     "domains": [{"id": "quant", "label": {"fr": "Quant"}}],
     "identity": {"first_name": "Camille", "phone": ""},
     "experiences": [
@@ -70,13 +71,26 @@ def test_un_doublon_ajoute_dans_une_liste_se_voit():
 
 @pytest.mark.parametrize("fonction", [
     lambda p: p.update({"$updated": "2026-02-02"}),
-    lambda p: p["domains"][0]["label"].update(fr="Quantitatif"),
+    lambda p: p["projects"][0].update(featured=True),
     lambda p: p["experiences"].reverse(),
     lambda p: p["certifications"].reverse(),
-    lambda p: p["experiences"][0].update(domains=["data"], relevance={"quant": 0.9}),
 ])
 def test_la_presentation_et_l_ordre_restent_libres(fonction):
     assert change(fonction) == []
+
+
+@pytest.mark.parametrize("fonction", [
+    lambda p: p["domains"][0]["label"].update(fr="Docteur en finance"),      # affiché sur /highlights/
+    lambda p: p["experiences"][0].update(domains=["produit"]),               # retire l'emploi d'un CV ciblé
+    lambda p: p["experiences"][0]["relevance"].update(quant=0.1),
+])
+def test_ce_qui_affiche_ou_choisit_un_fait_en_est_un(fonction):
+    assert len(change(fonction)) == 1
+
+
+def test_un_second_element_de_meme_id_ne_masque_rien():
+    faux = {**PROFIL["experiences"][0], "company": "Initech"}
+    assert change(lambda p: p["experiences"].insert(0, faux)) == [(("experiences", "[]"), f.ABSENT, faux)]
 
 
 def _feuilles(valeur, chemin=(), cles=()):
@@ -105,7 +119,7 @@ def test_aucune_valeur_du_vrai_profil_ne_change_sans_etre_vue():
         libre = f.est_presentation(cles)
         assert bool(f.faits_changes(profil, avant)) is not libre, cles
         vues[libre] += 1
-    assert vues[False] > 500 and vues[True] > 10
+    assert vues[False] > 500 and vues[True] >= len(f.PRESENTATION)
 
 
 def test_chaque_exception_designe_un_champ_du_vrai_profil():
@@ -114,7 +128,8 @@ def test_chaque_exception_designe_un_champ_du_vrai_profil():
     for cle, *reste in f.PRESENTATION:
         assert cle in profil
         if reste:
-            assert any(reste[-1] in element for element in profil[cle]), (cle, *reste)
+            elements = profil[cle] if reste[0] == "*" else [profil[cle]]
+            assert any(reste[-1] in element for element in elements), (cle, *reste)
 
 
 # --- l'empreinte ------------------------------------------------------------------------------
@@ -133,6 +148,9 @@ def test_l_empreinte_ne_vaut_que_pour_ces_lignes():
 def test_les_caracteres_invisibles_sont_montres():
     assert f._lisible("a\u200bb\u00a0c\nd") == '"a\\u200bb\\u00a0c\\nd"'
     assert f._lisible("Équipe") == '"Équipe"'
+    for invisible in (0x0301, 0x034F, 0x115F, 0x2800, 0x3164, 0xFE0F, 0xFFA0):   # dont l'accent combinant
+        assert f._lisible("e" + chr(invisible)) == f'"e\\u{invisible:04x}"'
+    assert f._lisible(chr(0xE0100)) == '"\\udb40\\udd00"'
 
 
 # --- un dépôt, une PR -------------------------------------------------------------------------
@@ -213,10 +231,42 @@ def test_une_ligne_retouchee_apres_l_accord_en_redemande_un(depot, capsys):
     f"Accord\n\nAccord-CV: {CLE}",
     f"Accord\n\nAccord-CV: {CLE} oui",
     f"Accord\n\nAccord-CV: {CLE} {DDR}\n\nLe paragraphe final n'est pas l'accord.",
+    f"Accord\n\nAccord-CV: surtout pas {CLE} {DDR}",
+    f"Accord\n\nAutre-Cle: {CLE} {DDR}",
 ])
 def test_un_accord_faux_incomplet_ou_mal_place_ne_vaut_rien(depot, capsys, message):
     depot.commit(avec(first_name="Dominique"), "prénom")
     depot.commit(None, message)
+    assert lancer(capsys)[0] == 1
+
+
+def test_un_accord_reste_valable_quand_d_autres_commits_suivent(depot, capsys):
+    depot.commit(avec(first_name="Dominique"), "prénom")
+    depot.accord(CLE)
+    depot.accord("0" * 16)
+    depot.commit(None, "mise en page")
+    assert lancer(capsys)[0] == 0
+
+
+def test_tous_les_faits_que_couvre_l_empreinte_sont_montres(depot, capsys):
+    depot.commit(avec(first_name="Dominique", phone="000"), "deux faits")
+    code, texte = lancer(capsys)
+    assert code == 1
+    for attendu in ("identity.first_name", '"Camille"', '"Dominique"', "identity.phone", 'avant : ""', '"000"'):
+        assert attendu in texte
+
+
+def test_sans_option_la_commande_compare_origin_main_et_la_branche_courante(depot, capsys):
+    depot.git("update-ref", "refs/remotes/origin/main", "main")
+    depot.commit(avec(first_name="Dominique"), "prénom")
+    assert f.main([]) == 1
+    assert CLE in capsys.readouterr().out
+
+
+def test_un_accord_arrive_sur_main_apres_le_depart_de_la_branche_ne_sert_pas(depot, capsys):
+    depot.commit(avec(first_name="Dominique"), "prénom")
+    depot.git("switch", "-q", "main")
+    depot.accord(CLE)
     assert lancer(capsys)[0] == 1
 
 
@@ -262,6 +312,7 @@ def test_un_profil_illisible_est_refuse(depot, capsys, contenu):
 
 def test_un_profil_supprime_un_conflit_ou_une_branche_inconnue_sont_refuses(depot, capsys):
     assert f.main(["--base", "main", "--tete", "nulle-part"]) == 2
+    assert "nulle-part" in capsys.readouterr().err
     depot.commit(avec(first_name="Dominique"), "prénom")
     depot.git("switch", "-q", "main")
     depot.commit(avec(first_name="Claude"), "autre prénom")
@@ -274,11 +325,12 @@ def test_un_profil_supprime_un_conflit_ou_une_branche_inconnue_sont_refuses(depo
 
 # --- le contrôle GitHub -----------------------------------------------------------------------
 
-def test_le_controle_github_juge_avec_la_version_de_main_et_ignore_le_cockpit():
+def test_le_controle_github_juge_avec_le_script_de_main_et_ignore_le_cockpit():
     texte = (RACINE / ".github" / "workflows" / "faits-du-cv.yml").read_text(encoding="utf-8")
     lignes = [li.strip() for li in texte.splitlines() if not li.strip().startswith("#")]
-    assert "pull_request_target:" in lignes           # le contrôle vient de main, la PR ne peut pas l'affaiblir
-    assert not any(li.startswith(("push:", "pull_request:")) for li in lignes)   # le cockpit pousse sur main
-    assert not any(li.startswith(("ref:", "paths:", "paths-ignore:")) for li in lignes)
+    assert "pull_request:" in lignes                  # GitHub bloque pull_request_target sur un dépôt public
+    assert not any(li.startswith(("push:", "pull_request_target:")) for li in lignes)   # le cockpit pousse sur main
+    assert not any(li.startswith(("paths:", "paths-ignore:", "if:")) for li in lignes)
+    assert "ref: main" in lignes                      # une PR n'assouplit pas la règle qui la juge
     assert "contents: read" in lignes
     assert "faits-du-cv:" in lignes                   # le nom coché dans les réglages de GitHub
