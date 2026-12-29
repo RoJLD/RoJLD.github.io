@@ -14,7 +14,9 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import doigt
+
+ROOT =Path(__file__).resolve().parent.parent
 
 
 class BuildError(Exception):
@@ -698,6 +700,7 @@ def build_html(index_html, profile):
         for lang in ("fr", "en"):
             out = inject(out, f"/* BUILD:i18n_{name}_{lang} */",
                          f"/* /BUILD:i18n_{name}_{lang} */", gen(profile, lang))
+    out = inject(out, "/* BUILD:doigt */", "/* /BUILD:doigt */", doigt.CSS)
     # Les régions i18n ont validé site_texts.json (gen_i18n_textes) : ses valeurs FR
     # deviennent aussi le texte statique des éléments, hors régions BUILD.
     return synchroniser_textes_statiques(out, load_site_texts()["fr"])

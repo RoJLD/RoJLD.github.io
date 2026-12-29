@@ -25,7 +25,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import audience                                    # noqa: E402
-from build_site import esc, fmt_date, _bi          # noqa: E402  (utilitaires partagés)
+import doigt                                       # noqa: E402
+from build_site import esc,fmt_date, _bi          # noqa: E402  (utilitaires partagés)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "articles" / "src"
@@ -257,7 +258,8 @@ def render_head(title: str, lang: str) -> str:
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{_FONTS}" rel="stylesheet">
-    <style>{_CSS}    </style>
+    <style>{_CSS}        {doigt.CSS}
+    </style>
     {audience.balise()}
 </head>"""
 
