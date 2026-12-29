@@ -1320,7 +1320,8 @@
         "bullets": {
           "fr": [
             "Architecture & Infrastructure : conception et déploiement d'un cluster Kubernetes (K3s) bare-metal — 4 nœuds K3s, 2 edges DNS/DHCP en haute disponibilité, 1 NAS — pour exécuter des workloads IA/Data lourds en totale souveraineté.",
-            "Génie logiciel (Go) : développement d'un opérateur Kubernetes natif (control plane custom) gérant le cycle de vie énergétique du matériel (Wake-On-Demand) selon la charge et la présence.",
+            "Génie logiciel : conception d'un opérateur Kubernetes, codé en Go par des agents sous ma direction, qui allume et éteint les machines selon la charge et la présence.",
+            "Exploitation : diagnostic d'une panne du plan de contrôle Kubernetes, causée par un journal SQLite de 28 Go qui saturait le disque ; attente disque ramenée de 42 % à 7 %, puis surveillance installée hors du cluster.",
             "Développement & TDD (Python) : co-développement assisté par LLM (Claude Code) d'une vaste codebase (~1,7 M lignes) avec une rigueur TDD stricte (~23 700 cas de tests validant la logique métier et l'orchestration).",
             "DevOps & CI/CD : stack 100 % auto-hébergée sans vendor lock-in (Forgejo avec runners K8s, registre OCI local, déploiement GitOps via ArgoCD pour 58 applications).",
             "Réseau & Observabilité : maillage sécurisé (Linkerd mTLS, Ingress Traefik, VPN Headscale) et stack d'observabilité complète (Prometheus, Grafana, Loki, OpenTelemetry).",
@@ -1328,7 +1329,8 @@
           ],
           "en": [
             "Architecture & Infrastructure: designed and deployed a bare-metal Kubernetes (K3s) cluster — 4 K3s nodes, 2 DNS/DHCP edges in high availability, 1 NAS — to run heavy AI/Data workloads in full sovereignty.",
-            "Software Engineering (Go): developed a native Kubernetes operator (custom control plane) managing the hardware energy lifecycle (Wake-On-Demand) based on load and presence.",
+            "Software engineering: designed a Kubernetes operator, coded in Go by agents under my direction, that powers machines on and off based on load and presence.",
+            "Operations: diagnosed a Kubernetes control-plane outage caused by a 28 GB SQLite log saturating disk I/O; brought I/O wait down from 42% to 7%, then added off-cluster monitoring.",
             "Development & TDD (Python): LLM-assisted co-development (Claude Code) of a large codebase (~1.7M lines) with strict TDD (~23,700 test cases validating business logic and orchestration).",
             "DevOps & CI/CD: built a 100% self-hosted, vendor-lock-in-free stack (Forgejo with K8s runners, local OCI registry, GitOps via ArgoCD for 58 applications).",
             "Network & Observability: configured a secure mesh (Linkerd mTLS, Traefik Ingress, Headscale VPN) and a full observability stack (Prometheus, Grafana, Loki, OpenTelemetry).",
