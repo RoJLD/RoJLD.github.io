@@ -1,0 +1,27 @@
+# Chaque page du site, ouverte à la taille d'un téléphone (tools/tests/test_telephone_navigateur.py).
+# Ce contrôle prévient et n'est pas exigé par la protection de main. Comme celui des faits du CV, il ne
+# se lance pas sur les pushs : le cockpit de Robin publie directement sur main.
+name: Téléphone
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  telephone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet pytest playwright
+          /tmp/venv/bin/playwright install --with-deps chromium
+      - run: /tmp/venv/bin/python -m pytest tools/tests/test_telephone_navigateur.py -q
+        env:
+          ELYSIUM_REQUIRE_PLAYWRIGHT: "1"
